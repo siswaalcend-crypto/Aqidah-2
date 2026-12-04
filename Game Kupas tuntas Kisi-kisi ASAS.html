@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jejak Penjelajah Al Bayan — Misi Tuntas Kisi-Kisi UAS Akidah Akhlak XI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #06281e;
+      color: #1e293b;
+      touch-action: none;
+    }
+    .font-arabic {
+      font-family: 'Amiri', serif;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    /* Custom scrollbar for modals */
+    .custom-scroll {
+      user-select: text;
+      -webkit-overflow-scrolling: touch;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #fef3c7;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 9999px;
+    }
+    /* Button tactile feel */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .pulse-gold {
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+  <!-- FULLSCREEN INTERACTIVE 2D WORLD CANVAS -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TOP HUD BAR (RESPONSIVE MOBILE & DESKTOP) -->
+  <header id="hudBar" class="hidden fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Player Profile & Progress Pill -->
+      <div class="pointer-events-auto flex items-center gap-2.5 bg-emerald-950/90 backdrop-blur-md text-amber-50 border border-amber-400/40 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-lg">
+        <div id="hudAvatarBadge" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-emerald-950 font-extrabold text-lg shadow-inner shrink-0">
+          <!-- Filled dynamically -->
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span id="hudPlayerName" class="font-bold text-xs sm:text-sm text-white truncate max-w-[110px] sm:max-w-[160px]">Santri Al Bayan</span>
+            <span id="hudRankBadge" class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">Penjelajah Muda</span>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] sm:text-xs text-emerald-200 mt-0.5">
+            <span class="flex items-center gap-1 font-semibold text-amber-300">
+              ★ <span id="hudProgress">0</span>/40 Tuntas
+            </span>
+            <span class="flex items-center gap-1 font-semibold text-emerald-300">
+              ✦ <span id="hudScore">0</span> XP
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Zone Indicator (Desktop/Tablet Center) -->
+      <div id="hudZonePill" class="hidden lg:flex pointer-events-auto items-center gap-2 bg-amber-50/95 backdrop-blur-md text-emerald-950 border-2 border-amber-400 rounded-2xl px-4 py-1.5 shadow-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping"></span>
+        <span id="hudZoneText" class="text-xs font-extrabold tracking-wide uppercase">Alun-Alun Utama Al Bayan Cendekia</span>
+      </div>
+
+      <!-- Quick Utility Buttons -->
+      <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openZoneJumpModal()" class="btn-3d flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs sm:text-sm px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl shadow-md border-b-2 border-amber-700" title="Peta Zona Penjelajahan">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          <span class="hidden sm:inline">Peta Zona</span>
+        </button>
+
+        <button onclick="openSyllabusModal()" class="btn-3d flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-700 text-amber-100 font-bold text-xs sm:text-sm px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl shadow-md border border-emerald-600 border-b-2 border-b-emerald-950" title="Kitab Kisi-Kisi Lengkap">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Kisi-Kisi</span>
+        </button>
+
+        <button onclick="openCertificateModal()" class="btn-3d flex items-center gap-1.5 bg-emerald-900/90 hover:bg-emerald-800 text-amber-300 font-bold text-xs sm:text-sm px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl shadow-md border border-amber-500/40" title="Rapor & Sertifikat">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          <span class="hidden md:inline">Rapor</span>
+        </button>
+
+        <button id="btnToggleDpad" onclick="toggleVirtualControls()" class="btn-3d flex items-center justify-center bg-emerald-900/90 hover:bg-emerald-800 text-emerald-200 p-2 rounded-xl shadow-md border border-emerald-700" title="Tampilkan/Sembunyikan Tombol Sentuh">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+        </button>
+
+        <button id="btnMute" onclick="toggleAudio()" class="btn-3d flex items-center justify-center bg-emerald-900/90 hover:bg-emerald-800 text-amber-300 p-2 rounded-xl shadow-md border border-emerald-700" title="Suara Efek">
+          <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Zone Banner -->
+    <div class="lg:hidden mt-1.5 flex justify-center">
+      <div class="bg-amber-50/95 text-emerald-950 border border-amber-400 rounded-full px-3 py-0.5 text-[11px] font-bold shadow">
+        📍 <span id="hudZoneTextMobile">Alun-Alun Utama Al Bayan</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTION PROMPT TOAST (WHEN NEAR A MISSION NODE) -->
+  <div id="nearbyPrompt" class="hidden fixed bottom-28 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+    <button onclick="interactWithNearestNode()" class="btn-3d pulse-gold flex items-center gap-2.5 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-emerald-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl border-2 border-white">
+      <span id="nearbyBadge" class="bg-emerald-950 text-amber-300 px-2 py-0.5 rounded-lg text-xs">POS #1</span>
+      <span id="nearbyTitle">Buka Gulungan Ilmu</span>
+      <span class="hidden sm:inline text-[11px] bg-emerald-950/15 px-2 py-0.5 rounded-md">[SPASI / TAP]</span>
+    </button>
+  </div>
+
+  <!-- VIRTUAL TOUCH CONTROLS (D-PAD + ACTION BUTTON FOR MOBILE/TABLET) -->
+  <div id="touchControls" class="hidden fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+    <!-- D-Pad -->
+    <div class="pointer-events-auto relative w-32 h-32 sm:w-36 sm:h-36 bg-emerald-950/55 backdrop-blur-sm rounded-full border border-amber-400/30 p-2 shadow-xl">
+      <button data-dir="up" class="dpad-btn absolute top-1.5 left-1/2 -translate-x-1/2 w-10 h-10 sm:w-11 sm:h-11 bg-amber-100/90 active:bg-amber-400 text-emerald-950 rounded-xl flex items-center justify-center shadow font-bold">▲</button>
+      <button data-dir="down" class="dpad-btn absolute bottom-1.5 left-1/2 -translate-x-1/2 w-10 h-10 sm:w-11 sm:h-11 bg-amber-100/90 active:bg-amber-400 text-emerald-950 rounded-xl flex items-center justify-center shadow font-bold">▼</button>
+      <button data-dir="left" class="dpad-btn absolute left-1.5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 bg-amber-100/90 active:bg-amber-400 text-emerald-950 rounded-xl flex items-center justify-center shadow font-bold">◀</button>
+      <button data-dir="right" class="dpad-btn absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 bg-amber-100/90 active:bg-amber-400 text-emerald-950 rounded-xl flex items-center justify-center shadow font-bold">▶</button>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-emerald-900/80 border border-amber-400/40"></div>
+    </div>
+
+    <!-- Helper Hint & Action Button -->
+    <div class="pointer-events-auto flex flex-col items-end gap-2">
+      <div class="bg-emerald-950/75 text-amber-100 text-[10px] px-2.5 py-1 rounded-lg border border-amber-400/30">
+        Tap peta atau gunakan D-Pad
+      </div>
+      <button onclick="interactWithNearestNode()" class="btn-3d w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 active:from-amber-300 active:to-amber-500 text-emerald-950 font-extrabold text-xs shadow-xl border-2 border-amber-100 flex flex-col items-center justify-center">
+        <span class="text-lg leading-none">📜</span>
+        <span class="mt-0.5">AKSI</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- START / WELCOME SCREEN MODAL -->
+  <div id="startScreen" class="fixed inset-0 z-40 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-2xl w-full bg-amber-50 rounded-3xl border-4 border-amber-400 shadow-2xl overflow-hidden my-auto">
+      <!-- Decorative Islamic Header -->
+      <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 px-5 py-6 sm:px-8 sm:py-7 text-center relative overflow-hidden border-b-4 border-amber-400">
+        <div class="font-arabic text-amber-300 text-xl sm:text-2xl mb-1">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+        <div class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] sm:text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+          SMA Pesantren Unggul Al Bayan Cendekia Cianjur
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+          JEJAK PENJELAJAH AL BAYAN
+        </h1>
+        <p class="text-amber-200 text-xs sm:text-sm font-medium mt-1">
+          Petualangan Interaktif Mengupas Tuntas 40 Indikator Kisi-Kisi UAS Akidah Akhlak Kelas XI
+        </p>
+      </div>
+
+      <!-- Setup Form -->
+      <div class="p-5 sm:p-7 space-y-5">
+        <div>
+          <label for="inputPlayerName" class="block text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-1.5">
+            1. Masukkan Nama Santri / Penjelajah:
+          </label>
+          <input id="inputPlayerName" type="text" maxlength="26" placeholder="Contoh: Ahmad Fauzan / Aisyah Zahra"
+            class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-emerald-200 focus:border-amber-500 focus:outline-none text-emerald-950 font-bold text-sm sm:text-base shadow-sm" />
+        </div>
+
+        <div>
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-2">
+            2. Pilih Karakter Santri:
+          </span>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnChooseAkhi" onclick="selectGender('akhi')"
+              class="btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-100/80 text-emerald-950 shadow-sm text-left">
+              <div class="w-12 h-12 rounded-xl bg-emerald-800 text-amber-300 flex items-center justify-center text-2xl shrink-0">
+                👳‍♂️
+              </div>
+              <div>
+                <div class="font-extrabold text-sm sm:text-base">Santri Putra</div>
+                <div class="text-[11px] text-emerald-700 font-medium">Akhi Penjelajah</div>
+              </div>
+            </button>
+
+            <button type="button" id="btnChooseUkhti" onclick="selectGender('ukhti')"
+              class="btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 shadow-sm text-left">
+              <div class="w-12 h-12 rounded-xl bg-amber-500 text-emerald-950 flex items-center justify-center text-2xl shrink-0">
+                🧕
+              </div>
+              <div>
+                <div class="font-extrabold text-sm sm:text-base">Santri Putri</div>
+                <div class="text-[11px] text-slate-500 font-medium">Ukhti Penjelajah</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Zones Overview Cards -->
+        <div class="bg-amber-100/70 border border-amber-300 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-emerald-950 mb-2 flex items-center justify-between">
+            <span>🗺️ 4 ZONA PETUALANGAN (35 POS PG + 5 GERBANG ESSAY):</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-white/90 rounded-xl p-2 border border-emerald-200">
+              <span class="font-extrabold text-emerald-800">1. Benteng Muraqabah</span>
+              <p class="text-[11px] text-slate-600">Bab 3: Menghindari Dosa Besar (13 PG + 1 Essay)</p>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2 border border-amber-200">
+              <span class="font-extrabold text-amber-700">2. Taman Adab & Safar</span>
+              <p class="text-[11px] text-slate-600">Bab 4: Berpakaian, Safar & Tamu (8 PG + 1 Essay)</p>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2 border border-teal-200">
+              <span class="font-extrabold text-teal-800">3. Lembah Ukhuwah Remaja</span>
+              <p class="text-[11px] text-slate-600">Bab 5: Akhlak Pergaulan Remaja (7 PG + 1 Essay)</p>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2 border border-purple-200">
+              <span class="font-extrabold text-purple-800">4. Menara Teladan Mulia</span>
+              <p class="text-[11px] text-slate-600">Bab 6: Fatimah r.a. & Uwais Al-Qarni (7 PG + 2 Essay)</p>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="startGame()"
+          class="btn-3d w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 hover:from-emerald-600 hover:to-teal-500 text-white font-extrabold text-base sm:text-lg shadow-xl border-b-4 border-emerald-950 flex items-center justify-center gap-2">
+          <span>MULAI PENJELAJAHAN SEKARANG</span>
+          <span>🚀</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION MODAL (PG QUEST & ESSAY BOSS GATE) -->
+  <div id="missionModal" class="hidden fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="max-w-2xl w-full max-h-[92vh] bg-amber-50 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div id="missionHeader" class="bg-gradient-to-r from-emerald-900 to-emerald-800 px-5 py-4 text-white flex items-start justify-between gap-3 border-b-2 border-amber-400 shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="missionZoneTag" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950">Zona 1</span>
+            <span id="missionNumberTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/70 text-amber-200 border border-amber-400/30">Kisi-Kisi #1</span>
+          </div>
+          <h2 id="missionSubmateri" class="text-base sm:text-lg font-extrabold leading-snug text-white">Submateri</h2>
+        </div>
+        <button onclick="closeMissionModal()" class="btn-3d w-9 h-9 rounded-xl bg-emerald-950/70 hover:bg-rose-600 text-white font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-4 flex-1">
+        <!-- Indikator Kisi-Kisi Box -->
+        <div class="bg-emerald-900/10 border-l-4 border-emerald-700 rounded-r-xl p-3">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">🎯 Target Indikator Kisi-Kisi UAS:</div>
+          <p id="missionIndicatorText" class="text-xs sm:text-sm font-semibold text-emerald-950 mt-0.5"></p>
+        </div>
+
+        <!-- Story / Case Scenario & Question -->
+        <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
+          <p id="missionQuestionText" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <!-- PG Options Container -->
+        <div id="pgOptionsContainer" class="space-y-2.5"></div>
+
+        <!-- Essay Boss Interactive Builder Container -->
+        <div id="essayBossContainer" class="hidden space-y-3">
+          <div class="bg-amber-100 border border-amber-300 rounded-xl p-3 text-xs text-emerald-950 font-semibold">
+            ⚔️ <strong>Tantangan Gerbang Bos Essay:</strong> Pilihlah <span class="underline font-extrabold text-amber-800">3 pilar analisis / solusi paling tepat</span> di bawah ini untuk merakit jawaban sempurna!
+          </div>
+          <div id="essayCardsContainer" class="space-y-2"></div>
+          <div class="pt-1">
+            <label class="block text-xs font-bold text-emerald-900 mb-1">Catatan Refleksi Singkatmu (Opsional — untuk latihan menulis):</label>
+            <textarea id="essayStudentNote" rows="2" placeholder="Tuliskan poin penting jawabanmu di sini..."
+              class="w-full p-2.5 rounded-xl bg-white border border-emerald-300 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+          <button id="btnSubmitEssay" onclick="submitEssayBoss()"
+            class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 font-extrabold text-sm shadow-md border-b-2 border-amber-800">
+            Periksa Rangkaian Jawaban Essay ✨
+          </button>
+        </div>
+
+        <!-- Feedback & Kupas Tuntas Box -->
+        <div id="missionFeedbackBox" class="hidden rounded-2xl p-4 border-2 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span id="feedbackIcon" class="text-2xl"></span>
+            <h3 id="feedbackTitle" class="font-extrabold text-sm sm:text-base"></h3>
+          </div>
+          <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <div class="font-extrabold text-emerald-900 uppercase tracking-wider text-[11px]">📖 Kupas Tuntas & Dalil / Hikmah:</div>
+            <p id="feedbackExplanation"></p>
+          </div>
+          <div class="pt-1 flex justify-end">
+            <button onclick="closeMissionModal()" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow">
+              Lanjutkan Penjelajahan ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE JUMP / MAP OVERVIEW MODAL -->
+  <div id="zoneJumpModal" class="hidden fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="max-w-xl w-full bg-amber-50 rounded-3xl border-4 border-amber-400 shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 px-5 py-4 text-white flex items-center justify-between border-b-2 border-amber-400">
+        <h2 class="font-extrabold text-base sm:text-lg">🧭 Peta Navigasi Kompleks Al Bayan</h2>
+        <button onclick="closeZoneJumpModal()" class="btn-3d w-8 h-8 rounded-xl bg-emerald-950 hover:bg-rose-600 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 max-h-[80vh] overflow-y-auto custom-scroll">
+        <p class="text-xs text-slate-600">Pilih zona tujuan untuk berteleportasi langsung atau berjalan menelusuri jalan setapak pesantren:</p>
+        <div id="zoneJumpList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KITAB KISI-KISI MODAL (ALL 40 INDICATORS TRACKER) -->
+  <div id="syllabusModal" class="hidden fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="max-w-3xl w-full max-h-[90vh] bg-amber-50 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-emerald-900 px-5 py-4 text-white flex items-center justify-between border-b-2 border-amber-400 shrink-0">
+        <div>
+          <h2 class="font-extrabold text-base sm:text-lg">📚 Kitab Kisi-Kisi UAS Akidah Akhlak XI</h2>
+          <p class="text-[11px] text-amber-200">Seluruh 35 Indikator Pilihan Ganda & 5 Indikator Essay</p>
+        </div>
+        <button onclick="closeSyllabusModal()" class="btn-3d w-9 h-9 rounded-xl bg-emerald-950 hover:bg-rose-600 text-white font-bold">✕</button>
+      </div>
+      <!-- Filter Pills -->
+      <div class="px-4 py-2.5 bg-amber-100 border-b border-amber-300 flex flex-wrap gap-1.5 shrink-0">
+        <button onclick="renderSyllabusList('all')" class="syl-filter px-3 py-1 rounded-full text-xs font-bold bg-emerald-800 text-white">Semua (40)</button>
+        <button onclick="renderSyllabusList(1)" class="syl-filter px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-900 border border-emerald-300">Bab 3: Dosa Besar</button>
+        <button onclick="renderSyllabusList(2)" class="syl-filter px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-900 border border-emerald-300">Bab 4: Adab & Safar</button>
+        <button onclick="renderSyllabusList(3)" class="syl-filter px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-900 border border-emerald-300">Bab 5: Pergaulan Remaja</button>
+        <button onclick="renderSyllabusList(4)" class="syl-filter px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-900 border border-emerald-300">Bab 6: Teladan Mulia</button>
+      </div>
+      <div id="syllabusListContainer" class="p-4 overflow-y-auto custom-scroll space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE & REPORT MODAL -->
+  <div id="certificateModal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="max-w-2xl w-full max-h-[92vh] bg-amber-50 rounded-3xl border-4 border-amber-400 shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-emerald-900 px-5 py-4 text-white flex items-center justify-between border-b-2 border-amber-400 shrink-0">
+        <h2 class="font-extrabold text-base sm:text-lg">🏆 Rapor & Sertifikat Penjelajah Ilmiah</h2>
+        <button onclick="closeCertificateModal()" class="btn-3d w-9 h-9 rounded-xl bg-emerald-950 hover:bg-rose-600 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-4 flex-1 text-center">
+        <div class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-amber-50 rounded-2xl p-5 border-2 border-amber-400 shadow-inner">
+          <div class="font-arabic text-amber-300 text-lg">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+          <div class="text-[11px] uppercase tracking-widest text-amber-300 font-bold mt-1">Sertifikat Ketuntasan Kisi-Kisi UAS</div>
+          <h3 id="certPlayerName" class="text-2xl font-extrabold text-white mt-2">Nama Santri</h3>
+          <p id="certRankTitle" class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">Penjelajah Muda Al Bayan</p>
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-amber-400/30 text-center">
+            <div>
+              <div class="text-[11px] text-emerald-200">Pos Tuntas</div>
+              <div id="certCompletedCount" class="text-lg sm:text-xl font-extrabold text-white">0 / 40</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-emerald-200">Total XP</div>
+              <div id="certTotalXp" class="text-lg sm:text-xl font-extrabold text-amber-300">0 XP</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-emerald-200">Predikat</div>
+              <div id="certGrade" class="text-lg sm:text-xl font-extrabold text-emerald-300">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Zone Breakdown -->
+        <div id="certZoneBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="downloadCertificatePNG()" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs sm:text-sm shadow border-b-2 border-amber-700">
+            📥 Unduh Gambar Sertifikat (PNG)
+          </button>
+          <button onclick="closeCertificateModal()" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow">
+            Kembali ke Peta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND URLS NEEDED)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      step: () => playTone(220 + Math.random() * 40, 'triangle', 0.05, 0.03),
+      open: () => {
+        playTone(523.25, 'sine', 0.12, 0.1, 0);
+        playTone(659.25, 'sine', 0.16, 0.1, 0.08);
+      },
+      correct: () => {
+        playTone(523.25, 'triangle', 0.15, 0.14, 0);
+        playTone(659.25, 'triangle', 0.15, 0.14, 0.1);
+        playTone(783.99, 'triangle', 0.25, 0.16, 0.2);
+        playTone(1046.5, 'sine', 0.35, 0.15, 0.3);
+      },
+      wrong: () => {
+        playTone(260, 'sawtooth', 0.18, 0.09, 0);
+        playTone(210, 'sawtooth', 0.24, 0.09, 0.14);
+      },
+      teleport: () => {
+        playTone(392, 'sine', 0.12, 0.1, 0);
+        playTone(587.33, 'sine', 0.18, 0.1, 0.07);
+        playTone(880, 'sine', 0.22, 0.1, 0.14);
+      }
+    };
+
+    function toggleAudio() {
+      isMuted = !isMuted;
+      document.getElementById('iconSoundOn').classList.toggle('hidden', isMuted);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', !isMuted);
+      if (!isMuted) sfx.open();
+    }
+
+    // =========================================================================
+    // 2. COMPLETE CURRICULUM DATA (ALL 35 PG + 5 ESSAY FROM DOCX)
+    // =========================================================================
+    const ZONES = [
+      {
+        id: 1,
+        name: 'Benteng Muraqabah',
+        bab: 'Bab 3: Menghindari Perbuatan Dosa',
+        desc: 'Kupas tuntas 13 indikator dosa besar (membunuh, liwath/lesbian, khamr, vape, narkoba, judi, mencuri, durhaka, tinggal shalat, harta yatim, korupsi) & 1 tantangan Essay.',
+        color: '#047857',
+        accent: '#34d399',
+        centerX: 620,
+        centerY: 1620,
+        spawnX: 820,
+        spawnY: 1450
+      },
+      {
+        id: 2,
+        name: 'Taman Adab & Safar',
+        bab: 'Bab 4: Adab Berpakaian, Berhias, Perjalanan, Bertamu & Menerima Tamu',
+        desc: 'Kupas tuntas 8 indikator adab islami (libasut taqwa, pakaian syar’i, syuhrah, tajammul, safar, amir safar, salam bertamu, waktu privasi & ikramud dhaif) & 1 tantangan Essay.',
+        color: '#b45309',
+        accent: '#fbbf24',
+        centerX: 620,
+        centerY: 620,
+        spawnX: 820,
+        spawnY: 790
+      },
+      {
+        id: 3,
+        name: 'Lembah Ukhuwah Remaja',
+        bab: 'Bab 5: Akhlak Pergaulan Remaja',
+        desc: 'Kupas tuntas 7 indikator pergaulan remaja pesantren & Gen Z (landasan ukhuwah, tafahum, etika rapat putra-putri, tasamuh, memilih sahabat, anti-perundungan & iffah) & 1 tantangan Essay.',
+        color: '#0f766e',
+        accent: '#2dd4bf',
+        centerX: 1780,
+        centerY: 620,
+        spawnX: 1580,
+        spawnY: 790
+      },
+      {
+        id: 4,
+        name: 'Menara Teladan Mulia',
+        bab: 'Bab 6: Kisah Teladan Fatimah Az-Zahra & Uwais Al-Qarni',
+        desc: 'Kupas tuntas 7 indikator keteladanan (Ummu Abiha, qana’ah, QS. Ar-Rahman: 19–22, keistimewaan kesucian & ibadah Fatimah r.a., birrul walidain & tawadhu Uwais) & 2 tantangan Essay.',
+        color: '#6d28d9',
+        accent: '#c084fc',
+        centerX: 1780,
+        centerY: 1620,
+        spawnX: 1580,
+        spawnY: 1450
+      }
+    ];
+
+    const MISSIONS = [
+      // ===================== ZONA 1: BAB 3 (13 PG + 1 ESSAY) =====================
+      {
+        id: 'PG1', num: 1, type: 'pg', zone: 1, x: 920, y: 1360,
+        submateri: 'Pengertian Dosa Besar',
+        indicator: 'Menentukan pengertian dosa besar (kaba’ir) beserta parameter utamanya menurut ulama.',
+        question: 'Dalam kajian Akidah Akhlak, para ulama merumuskan definisi dosa besar (kaba’ir) agar umat Islam waspada terhadap pelanggaran berat. Parameter utama suatu perbuatan dikategorikan sebagai dosa besar adalah ....',
+        options: [
+          'pelanggaran adat istiadat setempat yang memicu teguran dari tokoh masyarakat sekitar',
+          'kekeliruan ringan yang dilakukan tanpa sengaja akibat kesibukan aktivitas harian',
+          'setiap larangan syariat yang disertai ancaman neraka, laknat, atau hukuman had',
+          'tindakan kurang sopan saat berbicara dengan teman sebaya di lingkungan asrama',
+          'kebiasaan menunda pekerjaan rumah tangga yang telah disepakati bersama keluarga'
+        ],
+        correct: 2,
+        explanation: 'Para ulama (seperti Imam Adz-Dzahabi dan Ibnu Hajar Al-Haitami) mendefinisikan dosa besar (kaba’ir) sebagai setiap larangan Allah dan Rasul-Nya yang disertai ancaman neraka, laknat, murka Allah, atau hukuman had di dunia.'
+      },
+      {
+        id: 'PG2', num: 2, type: 'pg', zone: 1, x: 780, y: 1360,
+        submateri: 'Dalil Menjauhi Dosa Besar',
+        indicator: 'Mengidentifikasi kandungan QS. An-Nisa ayat 31 tentang keutamaan menjauhi dosa besar.',
+        question: 'Allah Swt. memberikan janji istimewa dalam QS. An-Nisa ayat 31 bagi orang-orang beriman yang bersungguh-sungguh menjauhi dosa-dosa besar yang dilarang. Keutamaan utama yang dijanjikan Allah dalam ayat tersebut adalah ....',
+        options: [
+          'Allah menghapus kesalahan-kesalahan kecilnya dan memasukkannya ke tempat mulia',
+          'Allah melimpahkan kekayaan duniawi tanpa pernah diuji dengan kesulitan hidup',
+          'Allah mengangkat derajatnya menjadi pemimpin masyarakat di wilayah kelahirannya',
+          'Allah membebaskannya dari seluruh kewajiban ibadah sunnah pada setiap malam',
+          'Allah menunda seluruh proses hisab amalnya hingga hari kiamat berakhir tuntas'
+        ],
+        correct: 0,
+        explanation: 'QS. An-Nisa ayat 31 berbunyi: "Jika kamu menjauhi dosa-dosa besar di antara dosa-dosa yang dilarang kamu mengerjakannya, niscaya Kami hapus kesalahan-kesalahanmu (dosa-dosamu yang kecil) dan Kami masukkan kamu ke tempat yang mulia (surga)."'
+      },
+      {
+        id: 'PG3', num: 3, type: 'pg', zone: 1, x: 640, y: 1360,
+        submateri: 'Macam Dosa Besar: Membunuh',
+        indicator: 'Menganalisis alasan syariat melarang keras tindak pembunuhan tanpa hak berdasarkan QS. Al-Isra ayat 33.',
+        question: 'Islam menjunjung tinggi perlindungan jiwa manusia (hifdzun nafs) dan mengategorikan pembunuhan tanpa hak sebagai dosa besar. Berdasarkan QS. Al-Isra ayat 33, perbuatan tersebut dilarang keras karena ....',
+        options: [
+          'mengurangi jumlah populasi generasi muda yang produktif di masa mendatang',
+          'menimbulkan beban biaya pemakaman yang berat bagi pihak keluarga korban',
+          'memicu perselisihan berkepanjangan antarkelompok di lingkungan sekolah berasrama',
+          'menghambat stabilitas pertumbuhan ekonomi suatu negara yang sedang berkembang',
+          'melanggar hak hidup yang dimuliakan Allah dan merusak tatanan kemanusiaan'
+        ],
+        correct: 4,
+        explanation: 'QS. Al-Isra ayat 33 menegaskan: "Dan janganlah kamu membunuh jiwa yang diharamkan Allah (membunuhnya), melainkan dengan suatu (alasan) yang benar." Setiap nyawa dimuliakan Allah sehingga pembunuhan tanpa hak merusak sendi kemanusiaan.'
+      },
+      {
+        id: 'PG4', num: 4, type: 'pg', zone: 1, x: 500, y: 1360,
+        submateri: 'Macam Dosa Besar: Gay (Liwath) & Lesbian',
+        indicator: 'Menerapkan langkah preventif menjaga fitrah pergaulan di asrama untuk menghindari penyimpangan perilaku gay (liwath) dan lesbian.',
+        question: 'Perilaku penyimpangan seksual sesama jenis baik gay (liwath) maupun lesbian termasuk dosa besar yang mengundang azab keras sebagaimana kisah kaum Nabi Luth a.s. Langkah preventif paling tepat di asrama putra maupun putri untuk menjaga fitrah pergaulan adalah ....',
+        options: [
+          'memutus seluruh komunikasi pertemanan dengan penghuni kamar sebelah setiap hari',
+          'menjaga batas aurat, tidak tidur satu selimut, dan memilih lingkungan pertemanan sehat',
+          'menghindari seluruh kegiatan olahraga bersama di lapangan terbuka kompleks sekolah',
+          'mengisolasi diri di kamar asrama sepanjang waktu di luar jam pelajaran formal',
+          'menolak bekerja sama dalam tugas kelompok bersama teman satu angkatan kelas'
+        ],
+        correct: 1,
+        explanation: 'Rasulullah saw. mengajarkan adab tidur terpisah (tidak satu selimut meski sesama jenis), menjaga batas aurat sesama laki-laki/perempuan, serta memilih pergaulan yang baik agar fitrah orientasi tetap terjaga.'
+      },
+      {
+        id: 'PG5', num: 5, type: 'pg', zone: 1, x: 360, y: 1440,
+        submateri: 'Macam Dosa Besar: Minum Khamr',
+        indicator: 'Menganalisis alasan khamr disebut induk segala keburukan berdasarkan QS. Al-Ma’idah ayat 90.',
+        question: 'Dalam QS. Al-Ma’idah ayat 90, Allah Swt. menyebut khamr sebagai perbuatan keji dan termasuk perbuatan setan yang wajib dijauhi. Alasan mendasar khamr dijuluki sebagai induk segala keburukan (ummul khaba’its) adalah ....',
+        options: [
+          'harganya sangat mahal sehingga menguras seluruh tabungan pribadi seorang pelajar',
+          'aromanya sulit dihilangkan dari pakaian seragam maupun perlengkapan ibadah harian',
+          'proses pembuatannya membutuhkan waktu lama serta bahan baku yang sangat langka',
+          'sifatnya merusak kesadaran akal sehat sehingga pelakunya mudah berbuat maksiat lain',
+          'peredarannya dilarang oleh peraturan tata tertib di seluruh sekolah berasrama'
+        ],
+        correct: 3,
+        explanation: 'Khamr menghilangkan fungsi akal sehat sebagai pengendali diri. Ketika akal tertutup mabuk, seseorang kehilangan rasa malu dan mudah melakukan dosa besar lainnya serta lalai dari mengingat Allah dan shalat (QS. Al-Ma’idah: 90–91).'
+      },
+      {
+        id: 'PG6', num: 6, type: 'pg', zone: 1, x: 360, y: 1580,
+        submateri: 'Penggunaan Vape / Rokok Elektrik',
+        indicator: 'Mengevaluasi fenomena penggunaan vape atau rokok elektrik di kalangan remaja ditinjau dari kaidah menjauhi mudarat dan menjaga amanah tubuh.',
+        question: 'Sebagian remaja Gen Z menganggap penggunaan vape atau rokok elektrik lebih modern dan aman dibandingkan rokok biasa. Evaluasi paling tepat terhadap kebiasaan mengisap vape ditinjau dari kaidah syariat Islam adalah ....',
+        options: [
+          'diperbolehkan asalkan menggunakan cairan perisa buah tanpa kandungan nikotin',
+          'terlarang karena mengandung zat berbahaya yang merusak tubuh dan bersifat mubazir',
+          'dianggap wajar sebagai sarana melepaskan kepenatan setelah ujian akhir semester',
+          'dibenarkan selama dilakukan di ruang terbuka yang jauh dari kawasan asrama',
+          'dianjurkan sebagai pengganti bertahap bagi remaja yang ingin berhenti merokok'
+        ],
+        correct: 1,
+        explanation: 'Berdasarkan kaidah "la dharara wa la dhirara" (tidak boleh membahayakan diri sendiri dan orang lain) serta QS. Al-Baqarah: 195 dan Al-Isra: 27, vape terlarang karena uap kimianya merusak organ tubuh (amanah Allah) dan membelanjakan harta pada hal yang mudarat (tabdzir).'
+      },
+      {
+        id: 'PG7', num: 7, type: 'pg', zone: 1, x: 360, y: 1720,
+        submateri: 'Penyalahgunaan Narkoba',
+        indicator: 'Menganalisis alasan keharaman narkoba dalam syariat Islam serta dampaknya terhadap pemeliharaan akal dan jiwa.',
+        question: 'Penyalahgunaan narkoba sering berawal dari ajakan lingkaran pergaulan bebas saat remaja berada di luar pengawasan sekolah. Dalam perspektif maqashid syariah, narkoba dihukumi haram dan termasuk dosa besar karena ....',
+        options: [
+          'menimbulkan ketergantungan berat serta merusak pemeliharaan akal dan jiwa manusia',
+          'kemasannya mudah disembunyikan di dalam tas perlengkapan belajar para siswa',
+          'biaya pembeliannya jauh lebih tinggi dibandingkan harga kebutuhan pokok harian',
+          'peredarannya hanya melibatkan jaringan perdagangan lintas negara tertentu saja',
+          'penggunaannya membuat pelajar sering terlambat mengikuti upacara bendera pagi'
+        ],
+        correct: 0,
+        explanation: 'Narkoba memiliki sifat memabukkan dan merusak saraf (mufattir/muskir). Syariat Islam mengharamkannya secara mutlak demi menjaga dua tujuan pokok syariat: pemeliharaan akal (hifdzul ‘aql) dan pemeliharaan jiwa/raga (hifdzun nafs).'
+      },
+      {
+        id: 'PG8', num: 8, type: 'pg', zone: 1, x: 500, y: 1820,
+        submateri: 'Macam Dosa Besar: Judi (Maisir)',
+        indicator: 'Mengevaluasi bahaya praktik perjudian daring di kalangan remaja ditinjau dari hukum Islam.',
+        question: 'Permainan daring berbasis taruhan uang (judi online) kerap dikemas seperti gim hiburan biasa sehingga menjerat sebagian remaja. Ditinjau dari hukum Islam, praktik tersebut tetap berstatus dosa besar maisir karena ....',
+        options: [
+          'menghabiskan kuota internet pelajar pada jam istirahat malam hari di rumah',
+          'membuat perangkat gawai cepat mengalami kerusakan sistem operasi utama',
+          'mengandung untung-untungan yang memakan harta batil dan melalaikan zikir',
+          'menurunkan minat remaja untuk mengikuti kegiatan ekstrakurikuler olahraga',
+          'memicu persaingan skor permainan antaranggota kelompok belajar di kelas'
+        ],
+        correct: 2,
+        explanation: 'Segala bentuk taruhan yang menggantungkan keuntungan pada nasib dengan merugikan pihak lain adalah maisir (judi) yang diharamkan dalam QS. Al-Ma’idah: 90 dan QS. Al-Baqarah: 188 (memakan harta secara batil).'
+      },
+      {
+        id: 'PG9', num: 9, type: 'pg', zone: 1, x: 640, y: 1820,
+        submateri: 'Macam Dosa Besar: Mencuri (Sariqah)',
+        indicator: 'Menentukan dampak sosial dan syar’i perilaku mencuri hak milik teman di lingkungan asrama.',
+        question: 'Hidup berdampingan di kamar asrama menuntut kejujuran tinggi dalam menjaga hak milik orang lain. Perilaku mencuri (sariqah) uang atau barang milik teman sekamar menimbulkan dampak serius berupa ....',
+        options: [
+          'berkurangnya jumlah lemari penyimpanan yang disediakan oleh pengurus asrama',
+          'tertundanya jadwal kepulangan seluruh santri pada masa liburan semester',
+          'meningkatnya beban tugas piket kebersihan bagi penghuni kamar yang lain',
+          'berubahnya peraturan pembagian uang saku bulanan di bagian administrasi',
+          'hilangnya rasa aman bersama serta ancaman sanksi tegas dalam syariat Islam'
+        ],
+        correct: 4,
+        explanation: 'Mencuri (sariqah) melanggar prinsip hifdzul mal (perlindungan harta), menghancurkan rasa aman dan ukhuwah di asrama, serta diancam hukuman had dalam syariat Islam dan wajib mengembalikan barang curian saat bertaubat.'
+      },
+      {
+        id: 'PG10', num: 10, type: 'pg', zone: 1, x: 780, y: 1820,
+        submateri: 'Macam Dosa Besar: Durhaka pada Orang Tua',
+        indicator: 'Mengidentifikasi bentuk perilaku uququl walidain dalam komunikasi santri dengan orang tua.',
+        question: 'Setelah syirik, Rasulullah saw. menempatkan durhaka kepada orang tua (uququl walidain) sebagai dosa besar paling berat. Bagi santri yang berkomunikasi dengan orang tua lewat telepon saat jadwal perizinan, sikap yang termasuk durhaka adalah ....',
+        options: [
+          'menyampaikan kondisi kesehatan diri dengan jujur saat dihubungi oleh keluarga',
+          'meminta pertimbangan ayah dan ibu sebelum mengikuti lomba tingkat nasional',
+          'menunda panggilan telepon sejenak karena sedang mengikuti shalat berjamaah',
+          'membentak dan merendahkan orang tua lewat pesan singkat saat keinginan ditolak',
+          'memohon doa restu kedua orang tua menjelang pelaksanaan ujian akhir semester'
+        ],
+        correct: 3,
+        explanation: 'QS. Al-Isra ayat 23 melarang keras mengucapkan perkataan kasar sekecil "ah" (uffin) maupun membentak kedua orang tua. Nada kesal dan kata-kata merendahkan lewat chat/telepon termasuk uququl walidain.'
+      },
+      {
+        id: 'PG11', num: 11, type: 'pg', zone: 1, x: 920, y: 1740,
+        submateri: 'Macam Dosa Besar: Meninggalkan Shalat',
+        indicator: 'Menganalisis bahaya akidah dari perbuatan sengaja meninggalkan shalat fardhu.',
+        question: 'Shalat lima waktu merupakan tiang agama sekaligus amal pertama yang akan dihisab pada hari kiamat. Para ulama mengategorikan tindakan sengaja meninggalkan shalat fardhu sebagai dosa besar yang sangat fatal karena ....',
+        options: [
+          'menyebabkan pelakunya mendapat teguran lisan dari pengurus bagian ibadah',
+          'mengurangi waktu kebersamaan bersama teman sekamar setelah waktu Maghrib',
+          'membuat jadwal belajar mandiri di asrama menjadi kurang teratur setiap hari',
+          'menurunkan nilai rapor pada mata pelajaran praktik ibadah di akhir semester',
+          'meruntuhkan tiang utama agama seorang hamba dan mendekatkan kekufuran'
+        ],
+        correct: 4,
+        explanation: 'Nabi saw. bersabda bahwa batas pemisah antara seorang hamba dengan kesyirikan dan kekufuran adalah meninggalkan shalat (HR. Muslim). Meninggalkan shalat secara sengaja meruntuhkan tiang pokok keislaman.'
+      },
+      {
+        id: 'PG12', num: 12, type: 'pg', zone: 1, x: 820, y: 1620,
+        submateri: 'Macam Dosa Besar: Memakan Harta Anak Yatim',
+        indicator: 'Mengidentifikasi ancaman balasan bagi pemakan harta anak yatim secara zalim dalam QS. An-Nisa ayat 10.',
+        question: 'Al-Qur’an surah An-Nisa ayat 10 memberikan peringatan keras bagi siapa saja yang memakan harta anak yatim secara zalim. Gambaran balasan yang ditegaskan dalam ayat tersebut bagi pelakunya adalah ....',
+        options: [
+          'kehilangan seluruh harta kekayaannya sebelum memasuki usia masa tua',
+          'menelan api ke dalam perutnya dan kelak masuk ke neraka yang menyala',
+          'dijauhkan dari pergaulan masyarakat serta dicabut haknya bermusyawarah',
+          'mengalami kesulitan mendapatkan pekerjaan yang layak di lingkungan sekitar',
+          'terhalang dari kesempatan menunaikan ibadah haji maupun umrah seumur hidup'
+        ],
+        correct: 1,
+        explanation: 'QS. An-Nisa ayat 10 menegaskan: "Sesungguhnya orang-orang yang memakan harta anak yatim secara zalim, sebenarnya mereka itu menelan api sepenuh perutnya dan mereka akan masuk ke dalam api yang menyala-nyala (neraka)."'
+      },
+      {
+        id: 'PG13', num: 13, type: 'pg', zone: 1, x: 660, y: 1620,
+        submateri: 'Macam Dosa Besar: Korupsi & Muraqabatullah',
+        indicator: 'Menerapkan prinsip antikorupsi dan sifat muraqabatullah dalam pengelolaan amanah anggaran organisasi pelajar.',
+        question: 'Korupsi merupakan dosa besar yang mengkhianati amanah publik. Agar pengurus organisasi santri di pesantren terhindar dari benih korupsi saat jauh dari pengawasan pembina, sikap utama yang harus diterapkan adalah ....',
+        options: [
+          'mencatat pengeluaran jujur dengan kuitansi sah serta menanamkan muraqabatullah',
+          'menaikkan nominal harga pada nota belanja agar tersedia dana cadangan pribadi',
+          'menyimpan sisa dana anggaran acara sekolah tanpa melaporkannya ke bendahara',
+          'menunda pembuatan laporan keuangan kegiatan hingga pergantian pengurus baru',
+          'menggunakan dana kas organisasi untuk keperluan pribadi dengan niat mengganti'
+        ],
+        correct: 0,
+        explanation: 'Sifat muraqabatullah (kesadaran bahwa Allah Maha Mengawasi setiap detik) dipadukan dengan transparansi pencatatan bukti kuitansi adalah benteng paling kokoh mencegah perilaku koruptif sejak bangku sekolah.'
+      },
+      {
+        id: 'E1', num: 'E1', type: 'essay', zone: 1, x: 500, y: 1620,
+        submateri: 'Gerbang Bos Zona 1: Potensi Dosa Besar di Lingkungan Pesantren',
+        indicator: 'Menganalisis tiga perbuatan dosa besar yang berpotensi terjadi di lingkungan santri (mencuri, meninggalkan shalat, durhaka pada orang tua, penyalahgunaan vape/narkoba, atau korupsi dana organisasi) beserta dampak dan pencegahannya.',
+        question: 'Meskipun lingkungan pesantren sangat terjaga, beberapa dosa besar tetap berpotensi terjadi jika santri lengah—seperti mencuri barang teman, sengaja meninggalkan shalat, durhaka kepada orang tua saat menelepon, penyalahgunaan vape/narkoba saat perizinan pulang, atau korupsi dana kepanitiaan. Rakitlah 3 pilar analisis tepat mengenai dampak dan pencegahannya!',
+        cards: [
+          { text: 'Mencuri barang teman merusak rasa aman asrama; dicegah dengan sifat amanah, qana’ah, dan menjaga hak sesama.', valid: true },
+          { text: 'Penyalahgunaan vape/narkoba saat liburan merusak akal & tubuh (amanah Allah); dicegah dengan menjauhi circle pergaulan bebas.', valid: true },
+          { text: 'Korupsi kas kepanitiaan mengkhianati amanah; dicegah dengan transparansi kuitansi dan kesadaran muraqabatullah.', valid: true },
+          { text: 'Mengambil barang teman sekamar tanpa izin dibolehkan selama hubungan pertemanan sudah akrab bertahun-tahun.', valid: false },
+          { text: 'Penggunaan vape di luar sekolah aman bagi pelajar karena tidak memabukkan dan bukan termasuk pemborosan.', valid: false }
+        ],
+        explanation: 'Pedoman Jawaban Essay 1: Santri memilih 3 dosa besar yang rawan terjadi (misal: mencuri, meninggalkan shalat, durhaka pada orang tua, vape/narkoba saat perizinan, atau korupsi kas organisasi), lalu menjelaskan dampak syar’i & sosialnya serta langkah konkret pencegahannya (amanah, disiplin jamaah, tutur kata lembut, menjauhi pergaulan bebas, dan muraqabatullah).'
+      },
+
+      // ===================== ZONA 2: BAB 4 (8 PG + 1 ESSAY) =====================
+      {
+        id: 'PG14', num: 14, type: 'pg', zone: 2, x: 920, y: 880,
+        submateri: 'Fungsi Pakaian (Libasut Taqwa)',
+        indicator: 'Mengidentifikasi makna libasut taqwa sebagai fungsi pakaian paling utama dalam QS. Al-A’raf ayat 26.',
+        question: 'Al-Qur’an surah Al-A’raf ayat 26 menyebutkan fungsi pakaian sebagai penutup aurat dan perhiasan, lalu menegaskan bahwa "libasut taqwa" adalah pakaian yang paling baik. Makna libasut taqwa dalam ayat tersebut adalah ....',
+        options: [
+          'pakaian kebesaran berbahan mewah untuk menghadiri acara resmi kenegaraan',
+          'pakaian berbahan lembut yang menjaga kesehatan kulit para pemakainya',
+          'pakaian ketakwaan berupa iman dan rasa malu yang membentengi dari maksiat',
+          'pakaian seragam harian yang mencerminkan identitas lembaga pendidikan kita',
+          'pakaian berwarna putih polos yang khusus dikenakan pada hari raya saja'
+        ],
+        correct: 2,
+        explanation: 'QS. Al-A’raf ayat 26 menegaskan "wa libasut taqwa dzalika khair" (dan pakaian takwa itulah yang paling baik). Secara lahiriah pakaian menutup aurat, dan secara batiniah ketakwaan serta rasa malu menjaga manusia dari perbuatan dosa.'
+      },
+      {
+        id: 'PG15', num: 15, type: 'pg', zone: 2, x: 760, y: 880,
+        submateri: 'Adab Berpakaian Putri',
+        indicator: 'Menentukan kriteria pakaian syar’i bagi santri putri saat berkegiatan di luar pesantren.',
+        question: 'Saat mengikuti kegiatan edukatif di luar pesantren, tren mode remaja sering kali memadukan jilbab dengan busana ketat atau menerawang. Kriteria pakaian syar’i yang wajib dijaga santri putri adalah ....',
+        options: [
+          'mengikuti tren warna terbaru agar tampil serasi bersama rombongan sekolah',
+          'memakai aksesori mencolok supaya mudah dikenali pembimbing selama acara',
+          'memilih potongan sempit selama seluruh anggota badan tertutup kain panjang',
+          'mengenakan pakaian paling mahal demi menjaga citra baik nama sekolah',
+          'memastikan pakaian longgar, tidak transparan, dan menutup seluruh aurat'
+        ],
+        correct: 4,
+        explanation: 'Berdasarkan QS. An-Nur: 31 dan Al-Ahzab: 59, pakaian muslimah wajib menutup seluruh aurat (kecuali wajah dan telapak tangan), berpotongan longgar sehingga tidak membentuk lekuk tubuh, serta kainnya tebal tidak menerawang.'
+      },
+      {
+        id: 'PG16', num: 16, type: 'pg', zone: 2, x: 600, y: 880,
+        submateri: 'Adab Berpakaian Putra',
+        indicator: 'Menerapkan larangan pakaian syuhrah bagi santri putra dalam berpakaian pada kegiatan pesantren.',
+        question: 'Pada sebuah acara besar di pesantren, seorang santri putra ingin mengenakan pakaian yang sangat aneh dan mencolok semata-mata agar menjadi pusat perhatian kamera. Dalam adab berpakaian Islam, model berpakaian seperti ini dilarang karena termasuk ....',
+        options: [
+          'pakaian syuhrah yang mengundang perhatian dan memicu sifat kesombongan',
+          'pakaian ihram yang secara khusus dikenakan saat menunaikan ibadah haji',
+          'pakaian takwa yang bernilai ibadah tinggi di sisi Allah Swt. setiap saat',
+          'pakaian tabarruj yang secara khusus dilarang bagi kaum perempuan saja',
+          'pakaian darurat yang hanya dipakai ketika menempuh perjalanan jarak jauh'
+        ],
+        correct: 0,
+        explanation: 'Rasulullah saw. melarang pakaian syuhrah (HR. Abu Dawud), yaitu pakaian yang sengaja dibuat berbeda/mencolok (baik karena terlalu mewah maupun terlalu lusuh) agar menjadi pusat perhatian orang lain sehingga melahirkan ujub atau riya.'
+      },
+      {
+        id: 'PG17', num: 17, type: 'pg', zone: 2, x: 440, y: 820,
+        submateri: 'Adab Berhias & Wewangian',
+        indicator: 'Menganalisis batas pembeda antara merawat diri (tajammul) dan mengubah ciptaan Allah serta ketentuan pemakaian wewangian.',
+        question: 'Islam menganjurkan keindahan dan kebersihan diri (tajammul), tetapi memberi batasan tegas dalam berhias serta memakai parfum. Pernyataan yang tepat mengenai adab berhias dan wewangian bagi pelajar adalah ....',
+        options: [
+          'menggunakan produk berharga mahal demi menjaga gengsi di hadapan teman',
+          'memakai parfum beraroma tajam bagi perempuan saat berada di ruang publik',
+          'mengikuti seluruh tren kecantikan media sosial agar tidak ketinggalan zaman',
+          'merawat kebersihan tanpa mengubah ciptaan Allah dan bijak memakai parfum',
+          'menghabiskan waktu lama berdandan agar mendapat pujian teman sebaya'
+        ],
+        correct: 3,
+        explanation: 'Berhias yang dibolehkan adalah merawat kebersihan dan kerapian tanpa mengubah ciptaan Allah (seperti tato, menyambung rambut, atau mencukur alis) serta bagi perempuan tidak memakai wewangian beraroma menyengat saat keluar rumah/di ruang publik.'
+      },
+      {
+        id: 'PG18', num: 18, type: 'pg', zone: 2, x: 380, y: 660,
+        submateri: 'Adab Sebelum Perjalanan',
+        indicator: 'Menentukan urutan adab memulai perjalanan (safar) ketika santri pulang perizinan atau rihlah.',
+        question: 'Menjelang perizinan pulang ke rumah bersama rombongan daerah asal, para santri diingatkan mengenai adab memulai perjalanan (safar). Rangkaian persiapan yang paling sesuai dengan tuntunan sunnah adalah ....',
+        options: [
+          'membawa bekal sebanyak mungkin dan memesan kursi paling depan kendaraan',
+          'berpamitan dengan pembina, membaca doa safar, dan menata niat karena Allah',
+          'mengunggah rencana keberangkatan di media sosial agar didoakan banyak orang',
+          'memastikan seluruh perangkat hiburan pribadi terisi penuh daya baterainya',
+          'menghindari berbicara dengan teman perjalanan hingga tiba di tujuan akhir'
+        ],
+        correct: 1,
+        explanation: 'Adab memulai safar menurut sunnah meliputi: meluruskan niat karena Allah, menyelesaikan urusan/utang, berpamitan dengan orang tua/guru/pembina, shalat sunnah safar dua rakaat, serta membaca doa keluar rumah dan doa naik kendaraan.'
+      },
+      {
+        id: 'PG19', num: 19, type: 'pg', zone: 2, x: 440, y: 500,
+        submateri: 'Adab Saat Perjalanan & Pemimpin Safar',
+        indicator: 'Menganalisis etika kolektif rombongan santri saat perjalanan dan hikmah penunjukan amir safar.',
+        question: 'Dalam perjalanan rihlah ilmiah SMA Al Bayan Cendekia menggunakan bus pariwisata, rombongan santri wajib menjaga etika kolektif serta menunjuk pemimpin rombongan (amir safar). Hikmah dan penerapan adab perjalanan tersebut adalah ....',
+        options: [
+          'memutar musik keras untuk mengusir rasa jenuh selama berada di kendaraan',
+          'menyerahkan seluruh biaya perjalanan kepada satu orang penanggung jawab',
+          'menjaga kebersihan bersama dan menunjuk amir safar agar keputusan kompak',
+          'membiarkan petugas kebersihan merapikan sampah kemasan setelah tiba tujuan',
+          'membatasi hak anggota rombongan untuk beristirahat selama perjalanan jauh'
+        ],
+        correct: 2,
+        explanation: 'Nabi saw. bersabda: "Jika tiga orang keluar dalam perjalanan, hendaklah mereka mengangkat salah seorang menjadi pemimpin (amir safar)" (HR. Abu Dawud). Tujuannya agar koordinasi ibadah (shalat jamak/qashar), istirahat, dan ketertiban berjalan kompak.'
+      },
+      {
+        id: 'PG20', num: 20, type: 'pg', zone: 2, x: 620, y: 440,
+        submateri: 'Adab Meminta Izin Bertamu',
+        indicator: 'Menerapkan ketentuan salam, posisi berdiri menyamping, dan batas permintaan izin bertamu berdasarkan QS. An-Nur ayat 27–28.',
+        question: 'Salma hendak meminjam buku catatan kepada kakak kelasnya di kamar sebelah. Setelah mengetuk pintu dan mengucap salam tiga kali, tidak ada jawaban dari dalam. Sikap yang sesuai dengan tuntunan QS. An-Nur ayat 27–28 adalah ....',
+        options: [
+          'membuka pintu perlahan untuk memastikan kamar dalam keadaan kosong',
+          'mengetuk pintu lebih keras hingga penghuni kamar segera terbangun',
+          'berdiri tepat di depan pintu sambil memanggil nama pemilik kamar keras',
+          'menitipkan pesan bernada kecewa kepada penghuni kamar di sebelahnya',
+          'berdiri agak menyamping lalu pulang dengan tenang jika belum diizinkan'
+        ],
+        correct: 4,
+        explanation: 'Berdasarkan QS. An-Nur: 27–28 dan hadis Nabi saw., tamu hendaknya berdiri agak menyamping dari pintu (agar pandangan tidak langsung masuk ruangan), mengucap salam/meminta izin maksimal tiga kali, dan pulang dengan lapang dada jika belum diizinkan.'
+      },
+      {
+        id: 'PG21', num: 21, type: 'pg', zone: 2, x: 800, y: 500,
+        submateri: 'Waktu Bertamu & Menerima Tamu',
+        indicator: 'Menganalisis waktu privasi bertamu berdasarkan QS. An-Nur ayat 58 dan prinsip ikramud dhaif tanpa memaksakan diri (takalluf).',
+        question: 'Islam mengatur pemilihan waktu bertamu merujuk pada tiga waktu privasi dalam QS. An-Nur ayat 58 sekaligus mewajibkan tuan rumah memuliakan tamu (ikramud dhaif). Penerapan kedua adab tersebut secara tepat adalah ....',
+        options: [
+          'bertamu setelah waktu Isya dan memaksakan hidangan mewah di luar kemampuan',
+          'menghindari bertamu pada pagi hari dan menolak tamu yang datang mendadak',
+          'bertamu pada waktu istirahat siang dan menjamu tamu dengan sikap terpaksa',
+          'menghindari tiga waktu privasi serta menjamu tamu ramah sesuai kemampuan',
+          'bertamu menjelang waktu Subuh dan menunjukkan keterbatasan di depan tamu'
+        ],
+        correct: 3,
+        explanation: 'QS. An-Nur: 58 menyebutkan 3 waktu privasi/istirahat: sebelum Subuh, tengah hari (saat menanggalkan pakaian), dan sesudah Isya. Sementara saat menerima tamu, tuan rumah wajib memuliakan tamu (ikramud dhaif) dengan wajah ramah tanpa membebani diri (takalluf).'
+      },
+      {
+        id: 'E2', num: 'E2', type: 'essay', zone: 2, x: 640, y: 640,
+        submateri: 'Gerbang Bos Zona 2: Sopan Santun dan Adab Santri',
+        indicator: 'Menerapkan wujud nyata adab berpakaian, berhias, perjalanan (safar), bertamu, dan menerima tamu dalam kehidupan sehari-hari santri di luar lingkungan asrama.',
+        question: 'Sopan santun dan adab merupakan identitas utama seorang santri di mana pun ia berada. Rakitlah 3 pilar penerapan nyata adab berpakaian/berhias, perjalanan (safar), serta bertamu dan menerima tamu ketika santri berkegiatan di luar lingkungan pesantren!',
+        cards: [
+          { text: 'Berpakaian menutup aurat sempurna (putri longgar tidak transparan; putra sopan bukan pakaian syuhrah) & bijak memakai wewangian.', valid: true },
+          { text: 'Dalam perjalanan (safar): berpamitan, membaca doa safar, menunjuk amir safar bila rombongan, dan menjaga kebersihan fasilitas umum.', valid: true },
+          { text: 'Saat bertamu menghindari 3 waktu privasi & mengucap salam maksimal 3 kali; saat menerima tamu bersikap ramah tanpa takalluf.', valid: true },
+          { text: 'Mengetuk pintu kamar atau rumah tuan rumah terus-menerus hingga dibuka meskipun sudah lebih dari tiga kali salam.', valid: false },
+          { text: 'Memaksakan diri berutang demi menyajikan hidangan mewah saat menerima tamu mendadak agar terlihat terpandang.', valid: false }
+        ],
+        explanation: 'Pedoman Jawaban Essay 2: (a) Adab berpakaian & berhias: menutup aurat sempurna, tidak berlebihan/syuhrah, merawat kebersihan tanpa mengubah ciptaan Allah, putri menghindari parfum menyengat di publik. (b) Adab safar & bertamu/menerima tamu: berpamitan & doa safar, menjaga kenyamanan umum; bertamu di luar 3 waktu privasi, salam maks. 3 kali sambil menyamping; menerima tamu ramah sesuai kemampuan (ikramud dhaif tanpa takalluf).'
+      },
+
+      // ===================== ZONA 3: BAB 5 (7 PG + 1 ESSAY) =====================
+      {
+        id: 'PG22', num: 22, type: 'pg', zone: 3, x: 1480, y: 880,
+        submateri: 'Prinsip Pergaulan Remaja',
+        indicator: 'Menjelaskan landasan utama interaksi sosial remaja Muslim di lingkungan pendidikan berasrama.',
+        question: 'Masa remaja merupakan fase krusial pencarian jati diri, terlebih saat hidup berdampingan selama 24 jam bersama teman sebaya di asrama. Landasan utama pergaulan remaja menurut ajaran Islam adalah ....',
+        options: [
+          'kebebasan berekspresi tanpa batas selama tidak melanggar aturan tertulis sekolah',
+          'ukhuwah Islamiyah yang dibangun di atas keimanan dan batasan syariat Allah',
+          'kesamaan hobi dan status sosial demi kenyamanan saat bersosialisasi bersama',
+          'solidaritas kelompok secara mutlak tanpa mempertimbangkan nilai benar dan salah',
+          'persaingan ketat antarindividu untuk meraih posisi tertinggi di dalam kelas'
+        ],
+        correct: 1,
+        explanation: 'Pergaulan remaja Muslim berlandaskan nilai tauhid dan ukhuwah Islamiyah (QS. Al-Hujurat: 10), yakni menjalin persaudaraan yang saling menguatkan dalam ketakwaan dan tetap menjaga batas halal-haram.'
+      },
+      {
+        id: 'PG23', num: 23, type: 'pg', zone: 3, x: 1640, y: 880,
+        submateri: 'Ta’aruf dan Tafahum',
+        indicator: 'Menerapkan tahapan ukhuwah tafahum dalam mengintegrasikan santri dari berbagai daerah di asrama.',
+        question: 'Santri di SMA Pesantren Unggul Al Bayan Cendekia berasal dari berbagai kota dengan logat dan kebiasaan berbeda. Setelah saling mengenal (ta’aruf), langkah berikutnya agar perbedaan tidak memicu salah paham adalah membangun tafahum, yakni ....',
+        options: [
+          'menyamakan seluruh kebiasaan daerah menjadi satu budaya tunggal di asrama',
+          'membagi kelompok belajar berdasarkan kesamaan daerah asal masing-masing santri',
+          'saling memahami karakter, kebiasaan, kelebihan, dan keterbatasan teman kita',
+          'menuntut teman sekamar menyesuaikan diri dengan seluruh kebiasaan pribadi kita',
+          'membatasi interaksi sosial hanya pada saat jam pelajaran kelas berlangsung'
+        ],
+        correct: 2,
+        explanation: 'Dalam pilar ukhuwah Islamiyah, setelah ta’aruf (saling mengenal) adalah tafahum (saling memahami karakter, latar belakang, kelebihan, dan kekurangan saudara) sebelum melangkah ke ta’awun (tolong-menolong) dan takaful (saling menanggung).'
+      },
+      {
+        id: 'PG24', num: 24, type: 'pg', zone: 3, x: 1820, y: 880,
+        submateri: 'Interaksi Lawan Jenis',
+        indicator: 'Menganalisis etika rapat kepanitiaan organisasi santri putra-putri agar terhindar dari ikhtilat dan khalwat.',
+        question: 'Panitia acara peringatan bulan bahasa di sekolah melibatkan pengurus organisasi santri putra dan putri. Agar koordinasi berjalan lancar tanpa terjebak dalam ikhtilat maupun khalwat, pola interaksi yang paling tepat adalah ....',
+        options: [
+          'mengadakan rapat berdua antara ketua dan sekretaris di ruang tertutup',
+          'memperbanyak candaan santai agar suasana rapat kepanitiaan tidak terlalu kaku',
+          'menolak seluruh bentuk kerja sama lintas bagian hingga acara selesai digelar',
+          'memindahkan seluruh pembahasan teknis ke obrolan pribadi pada malam hari',
+          'berkomunikasi seperlunya di forum terbuka dengan tetap menjaga pandangan mata'
+        ],
+        correct: 4,
+        explanation: 'Interaksi profesional antara laki-laki dan perempuan dalam kegiatan pendidikan diperbolehkan selama dilakukan di ruang terbuka/forum resmi, fokus pada keperluan agenda (qaulan ma’rufa), menundukkan pandangan (QS. An-Nur: 30–31), serta menghindari khalwat (berduaan).'
+      },
+      {
+        id: 'PG25', num: 25, type: 'pg', zone: 3, x: 1980, y: 760,
+        submateri: 'Akhlak Terpuji: Sikap Tasamuh',
+        indicator: 'Menentukan penerapan toleransi (tasamuh) yang tepat terhadap perbedaan kebiasaan belajar teman sekamar.',
+        question: 'Hafidz menyukai suasana kamar yang sangat hening saat belajar malam, sedangkan teman sekamarnya terbiasa membaca hafalan dengan suara agak terdengar. Wujud sikap tasamuh yang bijak dalam menghadapi perbedaan tersebut adalah ....',
+        options: [
+          'berdiskusi menyepakati pembagian ruang atau jadwal belajar bersama secara adil',
+          'melaporkan perbedaan kebiasaan teman sebagai pelanggaran berat tata tertib asrama',
+          'melarang teman membaca hafalan di dalam kamar sepanjang waktu malam hari',
+          'membalas dengan menyalakan lampu terang saat teman sedang tertidur lelap',
+          'meminta pindah kamar setiap kali menemukan perbedaan kebiasaan dengan teman'
+        ],
+        correct: 0,
+        explanation: 'Sikap tasamuh (toleransi dan tenggang rasa) dalam pergaulan sehari-hari diwujudkan dengan lapang dada menerima perbedaan karakter yang tidak melanggar syariat, lalu mencari jalan tengah lewat musyawarah yang adil.'
+      },
+      {
+        id: 'PG26', num: 26, type: 'pg', zone: 3, x: 1960, y: 560,
+        submateri: 'Memilih Lingkar Pertemanan',
+        indicator: 'Menganalisis pengaruh lingkungan pertemanan berdasarkan hadis penjual minyak wangi dan pandai besi.',
+        question: 'Fenomena takut ketinggalan tren sering mendorong remaja mengikuti gaya hidup lingkaran pertemanan yang kurang sehat demi diterima. Dalam hadis perumpamaan penjual minyak wangi dan pandai besi, pesan inti bagi pelajar dalam memilih sahabat adalah ....',
+        options: [
+          'berteman cukup dengan orang yang kaya raya dan berpengaruh saja di sekolah',
+          'kualitas lingkungan pergaulan pasti membawa pengaruh besar bagi karakter diri',
+          'menjauhi semua orang yang pekerjaannya dianggap kurang populer di masyarakat',
+          'pengaruh sahabat hanya berdampak pada gaya penampilan luar diri semata',
+          'remaja tidak mungkin berubah selama prinsip pribadinya sudah sangat kuat'
+        ],
+        correct: 1,
+        explanation: 'Hadis riwayat Bukhari dan Muslim mengibaratkan teman saleh seperti penjual minyak wangi (memberi aroma harum) dan teman buruk seperti pandai besi (percikan apinya membakar pakaian atau memberi bau asap). Lingkungan pergaulan menentukan arah akhlak seseorang.'
+      },
+      {
+        id: 'PG27', num: 27, type: 'pg', zone: 3, x: 1780, y: 440,
+        submateri: 'Akhlak Tercela: Perundungan',
+        indicator: 'Menerapkan pesan QS. Al-Hujurat ayat 11 untuk mencegah praktik senioritas, julukan buruk, dan perundungan siber.',
+        question: 'Praktik memberi julukan fisik kepada adik kelas maupun menyindir kekurangan teman lewat unggahan media sosial saat libur pesantren merupakan akhlak tercela. Al-Qur’an surah Al-Hujurat ayat 11 melarang perilaku tersebut karena ....',
+        options: [
+          'menurunkan minat calon siswa baru untuk mendaftar pada tahun berikutnya',
+          'melatih ketangguhan mental adik kelas dalam menghadapi kritik dunia luar',
+          'memperjelas batas penghormatan antara kelompok senior dan junior di asrama',
+          'merendahkan martabat sesama Muslim serta melukai kesehatan mental korban',
+          'mempermudah pengurus organisasi dalam menegakkan kedisiplinan penghuni kamar'
+        ],
+        correct: 3,
+        explanation: 'QS. Al-Hujurat ayat 11 secara tegas melarang mengolok-olok (sukhriyah), mencela diri sendiri/saudara (lamz), dan memanggil dengan gelar yang buruk (tanabuz bil alqab), baik secara langsung (senioritas) maupun daring (cyberbullying).'
+      },
+      {
+        id: 'PG28', num: 28, type: 'pg', zone: 3, x: 1580, y: 520,
+        submateri: 'Pergaulan Bebas & Sikap Iffah',
+        indicator: 'Menganalisis relevansi larangan mendekati zina pada hubungan tanpa status serta penerapan sifat iffah.',
+        question: 'Sebagian remaja Gen Z menganggap hubungan tanpa status atau berkirim pesan romantis diam-diam tidak bermasalah selama tidak bertemu langsung. Ditinjau dari prinsip la taqrabuz zina (QS. Al-Isra: 32) dan sifat iffah, sikap tepat bagi pelajar adalah ....',
+        options: [
+          'membiarkan obrolan romantis daring asalkan tidak bertemu secara langsung',
+          'menutup seluruh akun digital agar terputus total dari informasi dunia luar',
+          'menutup pintu awal yang mendekati zina serta menjaga kehormatan diri',
+          'menghindari segala bentuk organisasi agar tidak berinteraksi dengan orang',
+          'menyembunyikan seluruh prestasi akademik agar tidak diketahui orang lain'
+        ],
+        correct: 2,
+        explanation: 'QS. Al-Isra ayat 32 melarang "mendekati zina" (la taqrabuz zina)—yakni segala pintu masuk menuju zina termasuk chat romantis/khalwat digital. Sifat iffah menjaga kesucian pandangan, lisan, hati, dan interaksi digital seorang pelajar.'
+      },
+      {
+        id: 'E3', num: 'E3', type: 'essay', zone: 3, x: 1760, y: 660,
+        submateri: 'Gerbang Bos Zona 3: Batas Pergaulan & Etika Ruang Digital',
+        indicator: 'Menganalisis bahaya interaksi lawan jenis tanpa batas dan perundungan siber, serta merumuskan aturan main sehat demi menjaga kehormatan diri (iffah).',
+        question: 'Dalam kepanitiaan acara pesantren maupun di media sosial saat liburan, batas pergaulan santri putra-putri kerap diuji lewat obrolan pribadi lawan jenis ("teman curhat") atau sindiran di grup angkatan. Rakitlah 3 pilar analisis bahaya dan aturan main sehatnya!',
+        cards: [
+          { text: 'Bahaya: sindiran daring merusak ukhuwah & mental korban, sedangkan chat pribadi lawan jenis membuka pintu khalwat/mendekati zina.', valid: true },
+          { text: 'Aturan 1 & 2: komunikasi lintas gender hanya di forum/grup resmi sesuai kebutuhan acara serta menjaga bahasa sopan (qaulan ma’rufa).', valid: true },
+          { text: 'Aturan 3: hindari chat pribadi larut malam/curhat romantis, serta selesaikan salah paham lewat tabayyun langsung bukan sindiran status.', valid: true },
+          { text: 'Obrolan curhat pribadi lawan jenis lewat media sosial diperbolehkan asalkan menggunakan bahasa yang santun dan sopan.', valid: false },
+          { text: 'Menyindir teman yang melakukan kesalahan lewat status anonim efektif untuk memberi efek jera tanpa konflik langsung.', valid: false }
+        ],
+        explanation: 'Pedoman Jawaban Essay 3: Dua bahaya utama: (1) merusak ukhuwah dan kesehatan mental (cyberbullying), (2) membuka celah khalwat/ikhtilat yang mendekati zina. Tiga aturan main sehat: komunikasi lintas gender hanya di grup/forum resmi untuk keperluan tugas, menjaga bahasa santun & pandangan, menghindari chat pribadi larut malam, serta mengutamakan tabayyun langsung.'
+      },
+
+      // ===================== ZONA 4: BAB 6 (7 PG + 2 ESSAY) =====================
+      {
+        id: 'PG29', num: 29, type: 'pg', zone: 4, x: 1480, y: 1360,
+        submateri: 'Biografi & Gelar Fatimah r.a. (Ummu Abiha)',
+        indicator: 'Mengidentifikasi latar belakang historis gelar Ummu Abiha yang diberikan kepada Fatimah Az-Zahra r.a.',
+        question: 'Fatimah Az-Zahra r.a. memiliki beberapa gelar mulia yang mencerminkan keagungan akhlaknya, salah satunya adalah Ummu Abiha yang bermakna ibu bagi ayahnya. Latar belakang sejarah pemberian gelar tersebut adalah ....',
+        options: [
+          'kecerdasan beliau dalam meriwayatkan banyak hadis hukum keluarga di Madinah',
+          'kedekatan usia beliau dengan para sahabat senior di lingkungan kota Madinah',
+          'ketegasan beliau dalam memimpin urusan administrasi seluruh kaum Muslimah',
+          'kasih sayang beliau merawat Rasulullah saw. bagaikan seorang ibu sejati',
+          'keberanian beliau menggantikan peran ayahanda dalam berbagai perjanjian damai'
+        ],
+        correct: 3,
+        explanation: 'Sepeninggal ibunda Khadijah r.a., Fatimah Az-Zahra r.a. yang masih kecil senantiasa mendampingi, mengobati luka, dan merawat kebutuhan Rasulullah saw. dengan penuh kelembutan layaknya seorang ibu merawat anaknya, sehingga dijuluki Ummu Abiha.'
+      },
+      {
+        id: 'PG30', num: 30, type: 'pg', zone: 4, x: 1660, y: 1360,
+        submateri: 'Kesederhanaan & Qana’ah Fatimah r.a.',
+        indicator: 'Menerapkan nilai qana’ah Fatimah r.a. untuk menangkal budaya pamer (flexing) di kalangan remaja.',
+        question: 'Di tengah maraknya budaya pamer barang mewah (flexing) di kalangan remaja Gen Z, kisah rumah tangga Fatimah Az-Zahra r.a. dan Ali bin Abi Thalib r.a. menjadi cermin penting. Meski putri pemimpin umat, beliau hidup sangat sederhana. Sikap yang paling tepat diteladani santri adalah ....',
+        options: [
+          'menolak seluruh fasilitas modern yang disediakan oleh lembaga pendidikan kita',
+          'mengenakan pakaian lusuh agar terlihat zuhud di hadapan teman sebaya',
+          'merasa rendah diri ketika melihat teman memiliki barang bermerek mahal',
+          'melarang orang tua membelikan perlengkapan belajar yang berkualitas baik',
+          'bersikap qana’ah dan menilai kehormatan diri dari akhlak bukan harta'
+        ],
+        correct: 4,
+        explanation: 'Fatimah r.a. dan Ali r.a. hidup dalam kesederhanaan luar biasa namun penuh rasa syukur (qana’ah) dan kemuliaan akhlak. Bagi santri, qana’ah berarti merasa cukup atas karunia Allah, bersyukur, dan tidak terjebak gaya hidup pamer materi.'
+      },
+      {
+        id: 'PG31', num: 31, type: 'pg', zone: 4, x: 1840, y: 1360,
+        submateri: 'Keutamaan Keluarga Fatimah r.a. (QS. Ar-Rahman: 19–22)',
+        indicator: 'Mengidentifikasi makna penafsiran sebagian ulama terhadap QS. Ar-Rahman ayat 19–22 yang dikaitkan dengan pernikahan Ali bin Abi Thalib r.a. dan Fatimah Az-Zahra r.a.',
+        question: 'Dalam kajian tafsir biografi keluarga Nabi saw., sebagian ulama menafsirkan firman Allah Swt. dalam QS. Ar-Rahman ayat 19–22 ("Dia membiarkan dua laut mengalir yang keduanya kemudian bertemu... Dari keduanya keluar mutiara dan marjan") sebagai kiasan pertemuan Ali bin Abi Thalib r.a. dan Fatimah Az-Zahra r.a. Makna "mutiara dan marjan" dalam penafsiran tersebut adalah ....',
+        options: [
+          'kedua putra kesayangan mereka yang mulia, yakni Hasan dan Husain r.a.',
+          'kekayaan harta melimpah yang diperoleh setelah masa hijrah ke Madinah',
+          'kecerdasan ilmu tafsir dan fikih yang diwariskan kepada kaum Anshar',
+          'perluasan wilayah dakwah Islam hingga mencapai negeri Syam dan Yaman',
+          'keteguhan sikap dalam menghadapi seluruh rintangan kaum kafir Quraisy'
+        ],
+        correct: 0,
+        explanation: 'Sebagian ulama tafsir (seperti diriwayatkan dari Ibnu Abbas dan Anas bin Malik dalam kitab tafsir biografi Ahlul Bait) memaknai "dua lautan" (marajal bahraini yaltaqiyan) sebagai Ali bin Abi Thalib r.a. dan Fatimah Az-Zahra r.a., sedangkan "mutiara dan marjan" (al-lu’lu’u wal marjan) yang lahir dari keduanya adalah cucu kesayangan Rasulullah saw., Hasan dan Husain r.a.'
+      },
+      {
+        id: 'PG32', num: 32, type: 'pg', zone: 4, x: 1980, y: 1520,
+        submateri: 'Keistimewaan Kesucian & Ibadah Fatimah r.a.',
+        indicator: 'Menganalisis hikmah spiritual riwayat keistimewaan Fatimah Az-Zahra r.a. yang tidak mengalami haid dan masa nifasnya sangat sebentar bagi kedisiplinan ibadah santri.',
+        question: 'Dalam sejumlah riwayat sejarah keluarga Nabi saw., dikisahkan bahwa salah satu keistimewaan Fatimah Az-Zahra r.a. (Al-Batul) adalah beliau tidak mengalami haid dan masa nifasnya berlangsung sangat sebentar sehingga senantiasa dalam keadaan suci. Hikmah utama dari keistimewaan tersebut bagi kedisiplinan ibadah santri di pesantren adalah ....',
+        options: [
+          'membatasi aktivitas sosial harian agar waktu tidur siang menjadi lebih panjang',
+          'mengganti seluruh jadwal istirahat malam dengan ibadah sunnah tanpa henti',
+          'menjaga kesucian diri dan konsistensi menunaikan shalat tepat pada waktunya',
+          'mengurangi interaksi bersama teman sekamar demi menjaga ketenangan batin',
+          'menghindari tugas kebersihan asrama selama mengikuti kegiatan halaqah'
+        ],
+        correct: 2,
+        explanation: 'Keistimewaan kesucian Fatimah Az-Zahra r.a. membuat beliau tidak pernah terhalang dari kewajiban shalat dan munajat kepada Allah Swt. Bagi santri, hikmahnya adalah menjaga kesucian lahir-batin (dawamul wudhu) dan tidak pernah melalaikan shalat tepat waktu.'
+      },
+      {
+        id: 'PG33', num: 33, type: 'pg', zone: 4, x: 1960, y: 1740,
+        submateri: 'Birrul Walidain Uwais Al-Qarni',
+        indicator: 'Menerapkan semangat bakti Uwais Al-Qarni kepada ibu bagi santri yang tinggal terpisah dari orang tua.',
+        question: 'Uwais Al-Qarni adalah generasi tabi’in asal Yaman yang rela melatih fisiknya berbulan-bulan agar mampu menggendong ibunya menunaikan ibadah haji dari Yaman ke Makkah. Bagi santri yang tinggal terpisah dari orang tua di pesantren, wujud birrul walidain yang paling selaras adalah ....',
+        options: [
+          'meminta pulang setiap pekan agar dapat menemani ibu di rumah',
+          'mendoakan orang tua rutin, belajar sungguh-sungguh, dan menjaga nama baik',
+          'mengirim seluruh uang saku kembali ke rumah sebagai bukti berbakti',
+          'menolak kegiatan ekstrakurikuler supaya selalu siap menerima telepon',
+          'memamerkan foto kebersamaan keluarga di media sosial pada setiap hari'
+        ],
+        correct: 1,
+        explanation: 'Saat menuntut ilmu di pesantren, bakti terbaik seorang santri kepada orang tua diwujudkan dengan mendoakan mereka setiap selesai shalat, belajar dengan sungguh-sungguh, berkomunikasi santun, dan menjaga kehormatan diri.'
+      },
+      {
+        id: 'PG34', num: 34, type: 'pg', zone: 4, x: 1780, y: 1840,
+        submateri: 'Skala Prioritas Syariat Uwais Al-Qarni',
+        indicator: 'Menganalisis keputusan Uwais Al-Qarni pulang ke Yaman sebelum sempat bertemu Rasulullah saw. di Madinah.',
+        question: 'Ketika akhirnya mendapat izin dari ibunya untuk berangkat ke Madinah menemui Rasulullah saw., ternyata Nabi sedang berada di medan perang. Uwais memilih segera pulang ke Yaman sebelum Nabi tiba kembali. Analisis paling tepat atas keputusan Uwais tersebut adalah ....',
+        options: [
+          'merasa minder bertemu Rasulullah saw. dengan pakaian yang sangat sederhana',
+          'perjalanan jauh ke Madinah membuatnya kelelahan sehingga tidak sanggup menunggu',
+          'khawatir tidak diterima dengan baik oleh para sahabat besar di Madinah',
+          'mendahulukan kewajiban berbakti dan menepati amanah merawat ibunya di rumah',
+          'lebih menyukai kehidupan tenang di Yaman daripada keramaian kota Madinah'
+        ],
+        correct: 3,
+        explanation: 'Uwais memahami fikih skala prioritas (fiqhul aulawiyat): merawat ibunya yang renta dan tidak ada yang mengurus di Yaman adalah kewajiban fardu ‘ain dan amanah izin sang ibu yang harus didahulukan.'
+      },
+      {
+        id: 'PG35', num: 35, type: 'pg', zone: 4, x: 1580, y: 1820,
+        submateri: 'Keikhlasan & Tawadhu Uwais Al-Qarni',
+        indicator: 'Mengevaluasi makna "terkenal di langit" dan sikap tawadhu Uwais terhadap fenomena haus validasi secara langsung maupun di media sosial.',
+        question: 'Rasulullah saw. menyebut Uwais Al-Qarni tidak populer di bumi namun terkenal di langit, dan setelah keistimewaannya diketahui khalayak Kufah, Uwais justru menjauh dari sorotan agar hatinya terjaga. Pesan reflektif kisah ini bagi pelajar Gen Z adalah ....',
+        options: [
+          'mengejar rida Allah melalui amal tulus bukan mencari validasi manusia',
+          'mengharamkan seluruh penggunaan media sosial bagi pelajar di era digital',
+          'sengaja menurunkan nilai ujian agar tidak mendapat pujian dari guru',
+          'menolak seluruh amanah kepengurusan organisasi di lingkungan sekolah berasrama',
+          'menarik diri dari seluruh kegiatan sosial agar tidak dikenal orang lain'
+        ],
+        correct: 0,
+        explanation: 'Kisah Uwais Al-Qarni menyadarkan generasi Gen Z agar tidak terobsesi pada validasi manusia—baik pujian langsung maupun jumlah likes/followers di media sosial—melainkan memfokuskan keikhlasan amal demi meraih kemuliaan di sisi Allah.'
+      },
+      {
+        id: 'E4', num: 'E4', type: 'essay', zone: 4, x: 1640, y: 1580,
+        submateri: 'Gerbang Bos Zona 4A: Keteladanan Fatimah Az-Zahra r.a.',
+        indicator: 'Menerapkan nilai kesederhanaan (qana’ah), bakti tulus kepada orang tua (Ummu Abiha), serta kedisiplinan menjaga kesucian diri dan ibadah dalam keseharian di asrama.',
+        question: 'Di tengah budaya flexing (pamer gaya hidup) dan sikap lalai remaja Gen Z, Fatimah Az-Zahra r.a. justru mencontohkan hidup sederhana (qana’ah), bakti tulus kepada ayahanda (Ummu Abiha), serta kedisiplinan menjaga kesucian diri dan ibadah. Rakitlah 3 pilar penerapan keteladanan beliau di asrama!',
+        cards: [
+          { text: 'Kesederhanaan (qana’ah): bersyukur atas fasilitas pesantren dan barang yang dimiliki, tidak minder atau ikut-ikutan tren flexing.', valid: true },
+          { text: 'Bakti tulus (Ummu Abiha): rutin mendoakan orang tua, bertutur kata lembut saat menelepon, dan bersungguh-sungguh belajar demi mereka.', valid: true },
+          { text: 'Kesucian diri & ibadah: menjaga kebersihan lahir-batin (dawamul wudhu) dan disiplin menunaikan shalat berjamaah tepat waktu.', valid: true },
+          { text: 'Menuntut orang tua membelikan barang bermerek mahal agar tetap percaya diri di lingkungan teman sekamar.', valid: false },
+          { text: 'Menunda shalat wajib demi menyelesaikan obrolan santai bersama teman setelah kegiatan sore hari selesai.', valid: false }
+        ],
+        explanation: 'Pedoman Jawaban Essay 4: (1) Qana’ah: bersyukur atas fasilitas asrama & menolak budaya flexing; (2) Ummu Abiha: berbakti lewat doa rutin, komunikasi santun, dan kesungguhan belajar; (3) Kesucian & ibadah: menjaga kebersihan, wudu, dan shalat tepat waktu.'
+      },
+      {
+        id: 'E5', num: 'E5', type: 'essay', zone: 4, x: 1820, y: 1640,
+        submateri: 'Gerbang Bos Zona 4B: Keteladanan Uwais Al-Qarni',
+        indicator: 'Mengevaluasi keteladanan keikhlasan dan bakti Uwais Al-Qarni untuk menyikapi fenomena haus validasi secara langsung maupun di media sosial serta mengelola rasa rindu rumah (homesick).',
+        question: 'Uwais Al-Qarni tidak populer di bumi tetapi namanya harum di langit karena ketulusan amal dan baktinya kepada sang ibu. Rakitlah 3 pilar evaluasi bagaimana teladan Uwais mengubah sikap santri Gen Z terhadap validasi sosial (langsung maupun media sosial) serta rasa rindu rumah!',
+        cards: [
+          { text: 'Menyikapi validasi sosial: menyadari kemuliaan sejati diukur dari keikhlasan amal di sisi Allah ("terkenal di langit"), bukan pujian atau likes.', valid: true },
+          { text: 'Tetap konsisten berbuat baik dan menjaga adab meski tidak ada guru, pembina, atau kamera yang memuji aktivitas kita.', valid: true },
+          { text: 'Mengelola homesick: meneladani kesabaran & bakti Uwais dengan mengubah rasa rindu rumah menjadi doa dan prestasi yang membanggakan orang tua.', valid: true },
+          { text: 'Mengunggah setiap aktivitas ibadah dan sedekah di media sosial agar mendapatkan apresiasi serta dukungan luas dari warganet.', valid: false },
+          { text: 'Meminta izin pulang setiap pekan ke rumah karena merasa berat menjalani jadwal pembinaan kemandirian di pesantren.', valid: false }
+        ],
+        explanation: 'Pedoman Jawaban Essay 5: (1) Menyikapi validasi: mengutamakan rida Allah ("terkenal di langit") daripada pujian langsung maupun likes di media sosial; (2) Mengelola homesick: meneladani kesabaran & bakti Uwais dengan menyalurkan rindu menjadi doa rutin, kesungguhan belajar, dan menjaga akhlak di pesantren.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. GAME STATE & PERSISTENCE
+    // =========================================================================
+    const WORLD_WIDTH = 2400;
+    const WORLD_HEIGHT = 2240;
+
+    const state = {
+      started: false,
+      playerName: 'Santri Al Bayan',
+      gender: 'akhi', // 'akhi' | 'ukhti'
+      x: 1200,
+      y: 1120,
+      targetX: null,
+      targetY: null,
+      speed: 260, // pixels per second
+      facing: 'down',
+      walkFrame: 0,
+      stepTimer: 0,
+      completed: new Set(),
+      xp: 0,
+      activeMission: null,
+      selectedEssayCards: new Set(),
+      nearestNode: null,
+      particles: [],
+      keys: { up: false, down: false, left: false, right: false }
+    };
+
+    // Initialize floating fireflies / light particles
+    for (let i = 0; i < 65; i++) {
+      state.particles.push({
+        x: Math.random() * WORLD_WIDTH,
+        y: Math.random() * WORLD_HEIGHT,
+        r: 1.5 + Math.random() * 2.5,
+        vx: (Math.random() - 0.5) * 18,
+        vy: (Math.random() - 0.5) * 18,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Decorative buildings & trees with simple circular/box collision
+    const LANDMARKS = [
+      // Central Plaza Mosque / Main Hall
+      { x: 1200, y: 950, w: 180, h: 110, label: 'MASJID AL BAYAN', color: '#065f46', roof: '#d97706' },
+      // Zone 1 Fortress
+      { x: 640, y: 1500, w: 130, h: 90, label: 'BENTENG MURAQABAH', color: '#064e3b', roof: '#10b981' },
+      // Zone 2 Pavilion
+      { x: 620, y: 740, w: 130, h: 85, label: 'PAVILIUN ADAB', color: '#78350f', roof: '#f59e0b' },
+      // Zone 3 Halaqah Hall
+      { x: 1780, y: 740, w: 130, h: 85, label: 'BALAI UKHUWAH', color: '#115e59', roof: '#14b8a6' },
+      // Zone 4 Twin Towers
+      { x: 1740, y: 1470, w: 140, h: 90, label: 'MENARA TELADAN', color: '#4c1d95', roof: '#a855f7' }
+    ];
+
+    const TREES = [
+      { x: 1050, y: 1020 }, { x: 1350, y: 1020 },
+      { x: 1050, y: 1220 }, { x: 1350, y: 1220 },
+      { x: 430, y: 1340 }, { x: 890, y: 1540 }, { x: 430, y: 1840 },
+      { x: 420, y: 450 }, { x: 880, y: 660 }, { x: 880, y: 440 },
+      { x: 1500, y: 440 }, { x: 1500, y: 680 }, { x: 1960, y: 440 },
+      { x: 1480, y: 1520 }, { x: 1960, y: 1360 }, { x: 1480, y: 1840 }
+    ];
+
+    // =========================================================================
+    // 4. START SCREEN & PLAYER SETUP
+    // =========================================================================
+    function selectGender(g) {
+      state.gender = g;
+      const btnAkhi = document.getElementById('btnChooseAkhi');
+      const btnUkhti = document.getElementById('btnChooseUkhti');
+      if (g === 'akhi') {
+        btnAkhi.className = 'btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-100/90 text-emerald-950 shadow-sm text-left';
+        btnUkhti.className = 'btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 shadow-sm text-left';
+      } else {
+        btnUkhti.className = 'btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-100/90 text-emerald-950 shadow-sm text-left';
+        btnAkhi.className = 'btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 shadow-sm text-left';
+      }
+      sfx.open();
+    }
+
+    function startGame() {
+      initAudio();
+      const rawName = document.getElementById('inputPlayerName').value.trim();
+      state.playerName = rawName || (state.gender === 'akhi' ? 'Santri Putra Al Bayan' : 'Santri Putri Al Bayan');
+      state.started = true;
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('hudBar').classList.remove('hidden');
+
+      // Show virtual touch controls automatically on touch-capable devices
+      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      if (isTouch) {
+        document.getElementById('touchControls').classList.remove('hidden');
+      }
+
+      document.getElementById('hudPlayerName').textContent = state.playerName;
+      document.getElementById('hudAvatarBadge').textContent = state.gender === 'akhi' ? '👳‍♂️' : '🧕';
+      updateHUD();
+      sfx.correct();
+    }
+
+    function toggleVirtualControls() {
+      const tc = document.getElementById('touchControls');
+      tc.classList.toggle('hidden');
+      sfx.open();
+    }
+
+    function updateHUD() {
+      const done = state.completed.size;
+      document.getElementById('hudProgress').textContent = done;
+      document.getElementById('hudScore').textContent = state.xp;
+
+      let rank = 'Penjelajah Muda';
+      if (done >= 40) rank = 'Cendekiawan Paripurna';
+      else if (done >= 30) rank = 'Mujahid Ilmu Utama';
+      else if (done >= 15) rank = 'Santri Tangguh';
+      document.getElementById('hudRankBadge').textContent = rank;
+    }
+
+    // =========================================================================
+    // 5. CANVAS SETUP, INPUT CONTROLS (KEYBOARD, MOUSE CLICK, TOUCH D-PAD/TAP)
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Keyboard listeners
+    window.addEventListener('keydown', (e) => {
+      if (!state.started) {
+        if (e.key === 'Enter') startGame();
+        return;
+      }
+      if (isAnyModalOpen()) {
+        if (e.key === 'Escape') {
+          closeMissionModal();
+          closeZoneJumpModal();
+          closeSyllabusModal();
+          closeCertificateModal();
+        }
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') { state.keys.up = true; state.targetX = null; }
+      if (k === 'arrowdown' || k === 's') { state.keys.down = true; state.targetX = null; }
+      if (k === 'arrowleft' || k === 'a') { state.keys.left = true; state.targetX = null; }
+      if (k === 'arrowright' || k === 'd') { state.keys.right = true; state.targetX = null; }
+      if (k === ' ' || k === 'enter') {
+        e.preventDefault();
+        interactWithNearestNode();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') state.keys.up = false;
+      if (k === 'arrowdown' || k === 's') state.keys.down = false;
+      if (k === 'arrowleft' || k === 'a') state.keys.left = false;
+      if (k === 'arrowright' || k === 'd') state.keys.right = false;
+    });
+
+    // Virtual D-Pad Touch & Mouse Hold Listeners
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.getAttribute('data-dir');
+      const press = (e) => {
+        e.preventDefault();
+        initAudio();
+        state.keys[dir] = true;
+        state.targetX = null;
+      };
+      const release = (e) => {
+        e.preventDefault();
+        state.keys[dir] = false;
+      };
+      btn.addEventListener('touchstart', press, { passive: false });
+      btn.addEventListener('touchend', release, { passive: false });
+      btn.addEventListener('touchcancel', release, { passive: false });
+      btn.addEventListener('mousedown', press);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+    });
+
+    // Canvas Tap / Click to Walk & Interact
+    function handleCanvasPointer(clientX, clientY) {
+      if (!state.started || isAnyModalOpen()) return;
+      initAudio();
+
+      // Check if user tapped the Mini-Map (bottom-right on desktop, top-right below HUD on mobile)
+      const mm = getMiniMapRect();
+      if (clientX >= mm.x && clientX <= mm.x + mm.w && clientY >= mm.y && clientY <= mm.y + mm.h) {
+        const relX = (clientX - mm.x) / mm.w;
+        const relY = (clientY - mm.y) / mm.h;
+        state.targetX = Math.max(80, Math.min(WORLD_WIDTH - 80, relX * WORLD_WIDTH));
+        state.targetY = Math.max(80, Math.min(WORLD_HEIGHT - 80, relY * WORLD_HEIGHT));
+        sfx.step();
+        return;
+      }
+
+      const camX = getCameraX();
+      const camY = getCameraY();
+      const worldClickX = clientX + camX;
+      const worldClickY = clientY + camY;
+
+      // Snap to mission node if clicked close to one
+      let snappedNode = null;
+      for (const m of MISSIONS) {
+        if (Math.hypot(worldClickX - m.x, worldClickY - m.y) < 42) {
+          snappedNode = m;
+          break;
+        }
+      }
+
+      if (snappedNode) {
+        // If already right next to it, open immediately!
+        if (Math.hypot(state.x - snappedNode.x, state.y - snappedNode.y) < 58) {
+          openMissionModal(snappedNode);
+          return;
+        }
+        state.targetX = snappedNode.x;
+        state.targetY = snappedNode.y;
+        state.autoOpenNode = snappedNode;
+      } else {
+        state.targetX = Math.max(60, Math.min(WORLD_WIDTH - 60, worldClickX));
+        state.targetY = Math.max(60, Math.min(WORLD_HEIGHT - 60, worldClickY));
+        state.autoOpenNode = null;
+      }
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      handleCanvasPointer(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        handleCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    function isAnyModalOpen() {
+      return !document.getElementById('missionModal').classList.contains('hidden') ||
+             !document.getElementById('zoneJumpModal').classList.contains('hidden') ||
+             !document.getElementById('syllabusModal').classList.contains('hidden') ||
+             !document.getElementById('certificateModal').classList.contains('hidden');
+    }
+
+    // =========================================================================
+    // 6. COLLISION & MOVEMENT UPDATE LOOP
+    // =========================================================================
+    function collidesWithObstacle(nx, ny) {
+      // World borders
+      if (nx < 50 || nx > WORLD_WIDTH - 50 || ny < 50 || ny > WORLD_HEIGHT - 50) return true;
+      // Landmarks bounding boxes
+      for (const b of LANDMARKS) {
+        const halfW = b.w / 2 + 12;
+        const halfH = b.h / 2 + 10;
+        if (Math.abs(nx - b.x) < halfW && Math.abs(ny - b.y) < halfH) return true;
+      }
+      // Trees trunks
+      for (const t of TREES) {
+        if (Math.hypot(nx - t.x, ny - (t.y + 12)) < 22) return true;
+      }
+      return false;
+    }
+
+    function update(dt) {
+      // Animate ambient particles
+      for (const p of state.particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.phase += dt * 2.5;
+        if (p.x < 0) p.x = WORLD_WIDTH;
+        if (p.x > WORLD_WIDTH) p.x = 0;
+        if (p.y < 0) p.y = WORLD_HEIGHT;
+        if (p.y > WORLD_HEIGHT) p.y = 0;
+      }
+
+      if (!state.started || isAnyModalOpen()) return;
+
+      let vx = 0;
+      let vy = 0;
+      if (state.keys.up) vy -= 1;
+      if (state.keys.down) vy += 1;
+      if (state.keys.left) vx -= 1;
+      if (state.keys.right) vx += 1;
+
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        vx = (vx / len) * state.speed;
+        vy = (vy / len) * state.speed;
+      } else if (state.targetX !== null && state.targetY !== null) {
+        const dx = state.targetX - state.x;
+        const dy = state.targetY - state.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          state.targetX = null;
+          state.targetY = null;
+          if (state.autoOpenNode) {
+            const nodeToOpen = state.autoOpenNode;
+            state.autoOpenNode = null;
+            openMissionModal(nodeToOpen);
+          }
+        } else {
+          vx = (dx / dist) * state.speed;
+          vy = (dy / dist) * state.speed;
+        }
+      }
+
+      if (vx !== 0 || vy !== 0) {
+        // Determine facing
+        if (Math.abs(vx) > Math.abs(vy)) {
+          state.facing = vx > 0 ? 'right' : 'left';
+        } else {
+          state.facing = vy > 0 ? 'down' : 'up';
+        }
+
+        const nextX = state.x + vx * dt;
+        const nextY = state.y + vy * dt;
+
+        // Slide along obstacles smoothly
+        if (!collidesWithObstacle(nextX, state.y)) {
+          state.x = nextX;
+        } else if (state.targetX !== null) {
+          // Slight perpendicular nudge if auto-walking into building
+          state.y += (state.y < 1120 ? -1 : 1) * state.speed * 0.6 * dt;
+        }
+        if (!collidesWithObstacle(state.x, nextY)) {
+          state.y = nextY;
+        } else if (state.targetX !== null) {
+          state.x += (state.x < 1200 ? -1 : 1) * state.speed * 0.6 * dt;
+        }
+
+        state.walkFrame += dt * 10;
+        state.stepTimer += dt;
+        if (state.stepTimer > 0.28) {
+          state.stepTimer = 0;
+          sfx.step();
+        }
+      } else {
+        state.walkFrame = 0;
+      }
+
+      // Detect Current Zone
+      let currentZoneLabel = 'Alun-Alun Utama Al Bayan Cendekia';
+      if (state.x < 1050 && state.y > 1220) currentZoneLabel = 'Zona 1: Benteng Muraqabah (Bab 3)';
+      else if (state.x < 1050 && state.y < 1020) currentZoneLabel = 'Zona 2: Taman Adab & Safar (Bab 4)';
+      else if (state.x > 1350 && state.y < 1020) currentZoneLabel = 'Zona 3: Lembah Ukhuwah Remaja (Bab 5)';
+      else if (state.x > 1350 && state.y > 1220) currentZoneLabel = 'Zona 4: Menara Teladan Mulia (Bab 6)';
+      document.getElementById('hudZoneText').textContent = currentZoneLabel;
+      document.getElementById('hudZoneTextMobile').textContent = currentZoneLabel;
+
+      // Detect Nearest Node for interaction prompt
+      let closest = null;
+      let minD = 62;
+      for (const m of MISSIONS) {
+        const d = Math.hypot(state.x - m.x, state.y - m.y);
+        if (d < minD) {
+          minD = d;
+          closest = m;
+        }
+      }
+      state.nearestNode = closest;
+      const promptEl = document.getElementById('nearbyPrompt');
+      if (closest) {
+        promptEl.classList.remove('hidden');
+        document.getElementById('nearbyBadge').textContent = closest.type === 'essay' ? `GERBANG BOS ${closest.num}` : `POS #${closest.num}`;
+        document.getElementById('nearbyTitle').textContent = closest.submateri;
+      } else {
+        promptEl.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. 2D WORLD RENDERING ENGINE (ISLAMIC CAMPUS ART & COMPASS)
+    // =========================================================================
+    function getCameraX() {
+      return Math.max(0, Math.min(WORLD_WIDTH - viewW, state.x - viewW / 2));
+    }
+    function getCameraY() {
+      return Math.max(0, Math.min(WORLD_HEIGHT - viewH, state.y - viewH / 2));
+    }
+    function getMiniMapRect() {
+      const size = viewW < 640 ? 96 : 132;
+      const topOffset = viewW < 640 ? 94 : 82;
+      return { x: viewW - size - 14, y: topOffset, w: size, h: size };
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function render(timeSec) {
+      const camX = getCameraX();
+      const camY = getCameraY();
+
+      ctx.clearRect(0, 0, viewW, viewH);
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // 1. Base Campus Lawn Gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      bgGrad.addColorStop(0, '#134e3a');
+      bgGrad.addColorStop(0.5, '#0f5132');
+      bgGrad.addColorStop(1, '#0b3b28');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+      // Subtle Grass Tile Grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      const tileSize = 80;
+      const startCol = Math.floor(camX / tileSize) * tileSize;
+      const endCol = camX + viewW + tileSize;
+      const startRow = Math.floor(camY / tileSize) * tileSize;
+      const endRow = camY + viewH + tileSize;
+      for (let gx = startCol; gx < endCol; gx += tileSize) {
+        ctx.beginPath();
+        ctx.moveTo(gx, startRow);
+        ctx.lineTo(gx, endRow);
+        ctx.stroke();
+      }
+      for (let gy = startRow; gy < endRow; gy += tileSize) {
+        ctx.beginPath();
+        ctx.moveTo(startCol, gy);
+        ctx.lineTo(endCol, gy);
+        ctx.stroke();
+      }
+
+      // 2. Zone Regional Ground Aura Grounds
+      const zoneGrounds = [
+        { x: 620, y: 1620, r: 420, fill: 'rgba(16, 185, 129, 0.14)', border: 'rgba(52, 211, 153, 0.35)' },
+        { x: 620, y: 620, r: 420, fill: 'rgba(245, 158, 11, 0.14)', border: 'rgba(251, 191, 36, 0.35)' },
+        { x: 1780, y: 620, r: 420, fill: 'rgba(20, 184, 166, 0.14)', border: 'rgba(45, 212, 191, 0.35)' },
+        { x: 1780, y: 1620, r: 420, fill: 'rgba(168, 85, 247, 0.14)', border: 'rgba(192, 132, 252, 0.35)' }
+      ];
+      for (const zg of zoneGrounds) {
+        ctx.beginPath();
+        ctx.arc(zg.x, zg.y, zg.r, 0, Math.PI * 2);
+        ctx.fillStyle = zg.fill;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = zg.border;
+        ctx.setLineDash([12, 10]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 3. Stone Pathways Connecting Central Plaza to All 4 Zones
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const paths = [
+        [[1200, 1120], [920, 1360], [640, 1360], [360, 1440], [360, 1720], [640, 1820], [920, 1740], [820, 1620], [500, 1620]],
+        [[1200, 1120], [920, 880], [600, 880], [380, 660], [620, 440], [800, 500], [640, 640]],
+        [[1200, 1120], [1480, 880], [1820, 880], [1980, 760], [1960, 560], [1780, 440], [1580, 520], [1760, 660]],
+        [[1200, 1120], [1480, 1360], [1840, 1360], [1980, 1520], [1960, 1740], [1780, 1840], [1580, 1820], [1640, 1580], [1820, 1640]]
+      ];
+      for (const pts of paths) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 44;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 34;
+        ctx.stroke();
+      }
+
+      // 4. Central Plaza Octagonal Carpet & Welcome Emblem
+      ctx.beginPath();
+      ctx.arc(1200, 1120, 135, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#d97706';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(1200, 1120, 112, 0, Math.PI * 2);
+      ctx.strokeStyle = '#047857';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#064e3b';
+      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ALUN-ALUN ILMU', 1200, 1114);
+      ctx.fillStyle = '#b45309';
+      ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('SMA AL BAYAN CENDEKIA', 1200, 1132);
+
+      // 5. Landmarks / Islamic Buildings
+      for (const b of LANDMARKS) {
+        const bx = b.x - b.w / 2;
+        const by = b.y - b.h / 2;
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        drawRoundedRect(bx + 6, by + 10, b.w, b.h, 16);
+        ctx.fill();
+        // Wall
+        ctx.fillStyle = b.color;
+        drawRoundedRect(bx, by, b.w, b.h, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        // Dome / Roof Accent
+        ctx.beginPath();
+        ctx.arc(b.x, by + 14, 24, Math.PI, 0);
+        ctx.fillStyle = b.roof;
+        ctx.fill();
+        ctx.stroke();
+        // Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 10px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.label, b.x, b.y + 12);
+      }
+
+      // 6. Mission Pedestals (35 PG + 5 Essay Boss Gates)
+      for (const m of MISSIONS) {
+        const isDone = state.completed.has(m.id);
+        const isEssay = m.type === 'essay';
+        const pulse = Math.sin(timeSec * 4 + m.num) * 3;
+        const radius = isEssay ? 26 : 20;
+
+        // Glow ring
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, radius + 6 + (isDone ? 0 : pulse), 0, Math.PI * 2);
+        ctx.fillStyle = isDone
+          ? 'rgba(16, 185, 129, 0.25)'
+          : (isEssay ? 'rgba(245, 158, 11, 0.35)' : 'rgba(253, 224, 71, 0.25)');
+        ctx.fill();
+
+        // Pedestal circle
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = isDone ? '#059669' : (isEssay ? '#d97706' : '#fef3c7');
+        ctx.fill();
+        ctx.lineWidth = isEssay ? 3.5 : 2.5;
+        ctx.strokeStyle = isDone ? '#a7f3d0' : (isEssay ? '#fef08a' : '#047857');
+        ctx.stroke();
+
+        // Number / Crown text
+        ctx.fillStyle = isDone ? '#ffffff' : (isEssay ? '#ffffff' : '#064e3b');
+        ctx.font = isEssay ? '800 11px "Plus Jakarta Sans", sans-serif' : '800 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isDone ? '✓' : (isEssay ? `BOS ${m.num}` : `${m.num}`), m.x, m.y);
+      }
+      ctx.textBaseline = 'alphabetic';
+
+      // 7. Waypoint Target Ring (when tapping/clicking on map)
+      if (state.targetX !== null && state.targetY !== null) {
+        const ringR = 12 + Math.sin(timeSec * 8) * 4;
+        ctx.beginPath();
+        ctx.arc(state.targetX, state.targetY, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // 8. Draw Player Avatar (Santri Putra / Santri Putri)
+      drawPlayer(state.x, state.y, timeSec);
+
+      // 9. Draw Decorative Cypress / Palm Trees (depth layered)
+      for (const t of TREES) {
+        // Shadow
+        ctx.beginPath();
+        ctx.ellipse(t.x, t.y + 20, 20, 9, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fill();
+        // Trunk
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(t.x - 5, t.y, 10, 20);
+        // Foliage tiers
+        ctx.beginPath();
+        ctx.arc(t.x, t.y - 6, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#065f46';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(t.x - 4, t.y - 10, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+      }
+
+      // 10. Ambient Golden Fireflies / Bintang Ilmu
+      for (const p of state.particles) {
+        const alpha = 0.35 + 0.45 * Math.sin(p.phase);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+
+      // 11. Directional Compass Pointer toward Nearest Uncompleted Mission
+      drawCompassPointer(timeSec);
+
+      ctx.restore();
+
+      // 12. Render Interactive Mini-Map in Corner
+      renderMiniMap();
+    }
+
+    function drawPlayer(px, py, timeSec) {
+      const bob = state.walkFrame > 0 ? Math.abs(Math.sin(state.walkFrame)) * 4 : Math.sin(timeSec * 2.5) * 1.5;
+
+      // Ground shadow
+      ctx.beginPath();
+      ctx.ellipse(px, py + 18, 15, 7, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.fill();
+
+      const yPos = py - bob;
+
+      // Body / Attire
+      if (state.gender === 'akhi') {
+        // Sarung
+        ctx.fillStyle = '#064e3b';
+        drawRoundedRect(px - 10, yPos + 4, 20, 14, 4);
+        ctx.fill();
+        // Baju Koko Putih
+        ctx.fillStyle = '#ffffff';
+        drawRoundedRect(px - 11, yPos - 8, 22, 14, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // Head
+        ctx.beginPath();
+        ctx.arc(px, yPos - 16, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#fed7aa';
+        ctx.fill();
+        // Peci Hitam + Gold Trim
+        ctx.fillStyle = '#0f172a';
+        drawRoundedRect(px - 9, yPos - 27, 18, 8, 3);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(px - 8, yPos - 21, 16, 2);
+      } else {
+        // Gamis Syar'i Emerald
+        ctx.fillStyle = '#047857';
+        drawRoundedRect(px - 11, yPos - 7, 22, 25, 6);
+        ctx.fill();
+        // Hijab Syar'i Krem Emas
+        ctx.beginPath();
+        ctx.arc(px, yPos - 14, 13, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // Face
+        ctx.beginPath();
+        ctx.arc(px, yPos - 14, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fed7aa';
+        ctx.fill();
+      }
+
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      const eyeOffsetX = state.facing === 'left' ? -3 : (state.facing === 'right' ? 3 : 0);
+      ctx.beginPath();
+      ctx.arc(px - 3 + eyeOffsetX, yPos - 15, 1.4, 0, Math.PI * 2);
+      ctx.arc(px + 3 + eyeOffsetX, yPos - 15, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Player Name Pill above avatar
+      ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      const labelW = ctx.measureText(state.playerName).width + 14;
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.88)';
+      drawRoundedRect(px - labelW / 2, yPos - 46, labelW, 17, 8);
+      ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.playerName, px, yPos - 34);
+    }
+
+    function drawCompassPointer(timeSec) {
+      let nearestOpen = null;
+      let bestDist = Infinity;
+      for (const m of MISSIONS) {
+        if (!state.completed.has(m.id)) {
+          const d = Math.hypot(m.x - state.x, m.y - state.y);
+          if (d < bestDist) {
+            bestDist = d;
+            nearestOpen = m;
+          }
+        }
+      }
+      if (!nearestOpen || bestDist < 55) return;
+
+      const angle = Math.atan2(nearestOpen.y - state.y, nearestOpen.x - state.x);
+      const orbitR = 42 + Math.sin(timeSec * 6) * 3;
+      const ax = state.x + Math.cos(angle) * orbitR;
+      const ay = state.y + Math.sin(angle) * orbitR;
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 6);
+      ctx.closePath();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+      ctx.strokeStyle = '#064e3b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderMiniMap() {
+      const mm = getMiniMapRect();
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 40, 30, 0.86)';
+      drawRoundedRect(mm.x, mm.y, mm.w, mm.h, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Mission dots
+      for (const m of MISSIONS) {
+        const mx = mm.x + (m.x / WORLD_WIDTH) * mm.w;
+        const my = mm.y + (m.y / WORLD_HEIGHT) * mm.h;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.type === 'essay' ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = state.completed.has(m.id) ? '#34d399' : (m.type === 'essay' ? '#f59e0b' : '#fde68a');
+        ctx.fill();
+      }
+
+      // Player dot
+      const px = mm.x + (state.x / WORLD_WIDTH) * mm.w;
+      const py = mm.y + (state.y / WORLD_HEIGHT) * mm.h;
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let lastTime = 0;
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+      lastTime = timestamp;
+
+      update(dt);
+      render(timestamp / 1000);
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 8. MISSION INTERACTION LOGIC (35 PG + 5 ESSAY BOSS GATES)
+    // =========================================================================
+    function interactWithNearestNode() {
+      if (state.nearestNode) {
+        openMissionModal(state.nearestNode);
+      } else {
+        // Walk toward nearest uncompleted node if player presses Action when far
+        let targetNode = null;
+        let minD = Infinity;
+        for (const m of MISSIONS) {
+          if (!state.completed.has(m.id)) {
+            const d = Math.hypot(m.x - state.x, m.y - state.y);
+            if (d < minD) {
+              minD = d;
+              targetNode = m;
+            }
+          }
+        }
+        if (targetNode) {
+          state.targetX = targetNode.x;
+          state.targetY = targetNode.y;
+          state.autoOpenNode = targetNode;
+          sfx.step();
+        }
+      }
+    }
+
+    function openMissionModal(mission) {
+      state.activeMission = mission;
+      state.keys = { up: false, down: false, left: false, right: false };
+      state.targetX = null;
+      sfx.open();
+
+      const zoneObj = ZONES.find(z => z.id === mission.zone);
+      document.getElementById('missionZoneTag').textContent = `Zona ${zoneObj.id}: ${zoneObj.name}`;
+      document.getElementById('missionNumberTag').textContent = mission.type === 'essay'
+        ? `Gerbang Bos Essay ${mission.num}`
+        : `Pos Pilihan Ganda #${mission.num}`;
+      document.getElementById('missionSubmateri').textContent = mission.submateri;
+      document.getElementById('missionIndicatorText').textContent = mission.indicator;
+      document.getElementById('missionQuestionText').textContent = mission.question;
+
+      const pgContainer = document.getElementById('pgOptionsContainer');
+      const essayContainer = document.getElementById('essayBossContainer');
+      const feedbackBox = document.getElementById('missionFeedbackBox');
+      feedbackBox.classList.add('hidden');
+
+      if (mission.type === 'pg') {
+        pgContainer.classList.remove('hidden');
+        essayContainer.classList.add('hidden');
+        pgContainer.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        mission.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'pg-opt-btn btn-3d w-full text-left p-3.5 rounded-2xl bg-white hover:bg-amber-100/80 border-2 border-slate-200 hover:border-amber-400 flex items-start gap-3 shadow-sm';
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-emerald-900 text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${optText}</span>
+          `;
+          btn.onclick = () => handlePGChoice(idx, btn);
+          pgContainer.appendChild(btn);
+        });
+      } else {
+        pgContainer.classList.add('hidden');
+        essayContainer.classList.remove('hidden');
+        state.selectedEssayCards.clear();
+        document.getElementById('essayStudentNote').value = '';
+
+        const cardsDiv = document.getElementById('essayCardsContainer');
+        cardsDiv.innerHTML = '';
+        mission.cards.forEach((card, idx) => {
+          const cardBtn = document.createElement('button');
+          cardBtn.type = 'button';
+          cardBtn.className = 'essay-card-btn btn-3d w-full text-left p-3 rounded-2xl bg-white border-2 border-slate-200 flex items-start gap-3 shadow-sm';
+          cardBtn.innerHTML = `
+            <span class="check-box w-6 h-6 rounded-lg border-2 border-emerald-600 flex items-center justify-center text-xs font-extrabold text-white shrink-0 mt-0.5"></span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${card.text}</span>
+          `;
+          cardBtn.onclick = () => toggleEssayCard(idx, cardBtn);
+          cardsDiv.appendChild(cardBtn);
+        });
+      }
+
+      document.getElementById('missionModal').classList.remove('hidden');
+    }
+
+    function handlePGChoice(chosenIdx, btnEl) {
+      const m = state.activeMission;
+      if (!m) return;
+
+      const feedbackBox = document.getElementById('missionFeedbackBox');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackExp = document.getElementById('feedbackExplanation');
+
+      if (chosenIdx === m.correct) {
+        sfx.correct();
+        // Highlight correct button and disable all
+        document.querySelectorAll('.pg-opt-btn').forEach((b, i) => {
+          b.disabled = true;
+          if (i === m.correct) {
+            b.className = 'w-full text-left p-3.5 rounded-2xl bg-emerald-100 border-2 border-emerald-600 flex items-start gap-3 shadow-sm';
+          } else {
+            b.classList.add('opacity-50');
+          }
+        });
+
+        if (!state.completed.has(m.id)) {
+          state.completed.add(m.id);
+          state.xp += 25;
+          updateHUD();
+        }
+
+        feedbackBox.className = 'rounded-2xl p-4 border-2 border-emerald-500 bg-emerald-50 space-y-2.5';
+        feedbackIcon.textContent = '🌟';
+        feedbackTitle.textContent = 'Masyaallah, Jawabanmu Tepat! (+25 XP)';
+        feedbackTitle.className = 'font-extrabold text-sm sm:text-base text-emerald-900';
+        feedbackExp.textContent = m.explanation;
+        feedbackBox.classList.remove('hidden');
+      } else {
+        sfx.wrong();
+        btnEl.className = 'pg-opt-btn w-full text-left p-3.5 rounded-2xl bg-rose-100 border-2 border-rose-500 flex items-start gap-3 opacity-80';
+        btnEl.disabled = true;
+
+        feedbackBox.className = 'rounded-2xl p-4 border-2 border-rose-400 bg-rose-50 space-y-2';
+        feedbackIcon.textContent = '💡';
+        feedbackTitle.textContent = 'Belum Tepat — Coba Analisis Kembali!';
+        feedbackTitle.className = 'font-extrabold text-sm sm:text-base text-rose-900';
+        feedbackExp.textContent = 'Perhatikan kembali kata kunci pada Indikator Kisi-Kisi di atas, lalu pilih opsi lain yang paling sesuai dengan dalil dan kaidah syariat!';
+        feedbackBox.classList.remove('hidden');
+      }
+    }
+
+    function toggleEssayCard(idx, btnEl) {
+      const box = btnEl.querySelector('.check-box');
+      if (state.selectedEssayCards.has(idx)) {
+        state.selectedEssayCards.delete(idx);
+        btnEl.className = 'essay-card-btn btn-3d w-full text-left p-3 rounded-2xl bg-white border-2 border-slate-200 flex items-start gap-3 shadow-sm';
+        box.className = 'check-box w-6 h-6 rounded-lg border-2 border-emerald-600 flex items-center justify-center text-xs font-extrabold text-white shrink-0 mt-0.5';
+        box.textContent = '';
+      } else {
+        if (state.selectedEssayCards.size >= 3) {
+          sfx.wrong();
+          return;
+        }
+        sfx.step();
+        state.selectedEssayCards.add(idx);
+        btnEl.className = 'essay-card-btn btn-3d w-full text-left p-3 rounded-2xl bg-amber-100 border-2 border-amber-500 flex items-start gap-3 shadow-sm';
+        box.className = 'check-box w-6 h-6 rounded-lg bg-emerald-700 border-2 border-emerald-700 flex items-center justify-center text-xs font-extrabold text-white shrink-0 mt-0.5';
+        box.textContent = '✓';
+      }
+    }
+
+    function submitEssayBoss() {
+      const m = state.activeMission;
+      if (!m || m.type !== 'essay') return;
+
+      const feedbackBox = document.getElementById('missionFeedbackBox');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackExp = document.getElementById('feedbackExplanation');
+
+      if (state.selectedEssayCards.size !== 3) {
+        sfx.wrong();
+        feedbackBox.className = 'rounded-2xl p-4 border-2 border-amber-500 bg-amber-100 space-y-1.5';
+        feedbackIcon.textContent = '⚠️';
+        feedbackTitle.textContent = 'Pilih Tepat 3 Pilar Analisis!';
+        feedbackTitle.className = 'font-extrabold text-sm text-amber-950';
+        feedbackExp.textContent = `Saat ini kamu baru memilih ${state.selectedEssayCards.size} kartu. Silakan pilih tepat 3 kartu pernyataan yang benar sebelum memeriksa jawaban.`;
+        feedbackBox.classList.remove('hidden');
+        return;
+      }
+
+      let allValid = true;
+      for (const idx of state.selectedEssayCards) {
+        if (!m.cards[idx].valid) {
+          allValid = false;
+          break;
+        }
+      }
+
+      if (allValid) {
+        sfx.correct();
+        if (!state.completed.has(m.id)) {
+          state.completed.add(m.id);
+          state.xp += 50;
+          updateHUD();
+        }
+        feedbackBox.className = 'rounded-2xl p-4 border-2 border-emerald-600 bg-emerald-50 space-y-2.5';
+        feedbackIcon.textContent = '👑';
+        feedbackTitle.textContent = `Gerbang Bos ${m.num} Takluk! (+50 XP)`;
+        feedbackTitle.className = 'font-extrabold text-sm sm:text-base text-emerald-900';
+        feedbackExp.textContent = m.explanation;
+        feedbackBox.classList.remove('hidden');
+      } else {
+        sfx.wrong();
+        feedbackBox.className = 'rounded-2xl p-4 border-2 border-rose-400 bg-rose-50 space-y-2';
+        feedbackIcon.textContent = '🛡️';
+        feedbackTitle.textContent = 'Rangkaian Pilar Masih Ada yang Keliru!';
+        feedbackTitle.className = 'font-extrabold text-sm sm:text-base text-rose-900';
+        feedbackExp.textContent = 'Salah satu kartu yang kamu pilih mengandung prinsip yang keliru atau bertentangan dengan adab Islam. Silakan lepaskan kartu yang kurang tepat dan pilih 3 pilar yang benar!';
+        feedbackBox.classList.remove('hidden');
+      }
+    }
+
+    function closeMissionModal() {
+      document.getElementById('missionModal').classList.add('hidden');
+      state.activeMission = null;
+      if (state.completed.size === 40) {
+        setTimeout(() => openCertificateModal(), 350);
+      }
+    }
+
+    // =========================================================================
+    // 9. ZONE TELEPORT, SYLLABUS KITAB & CERTIFICATE MODALS
+    // =========================================================================
+    function openZoneJumpModal() {
+      sfx.open();
+      const list = document.getElementById('zoneJumpList');
+      list.innerHTML = '';
+
+      ZONES.forEach(z => {
+        const zMissions = MISSIONS.filter(m => m.zone === z.id);
+        const zDone = zMissions.filter(m => state.completed.has(m.id)).length;
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-3.5 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full text-white" style="background:${z.color}">Zona ${z.id}</span>
+              <span class="font-extrabold text-sm text-slate-900">${z.name}</span>
+              <span class="text-xs font-bold text-emerald-700">(${zDone}/${zMissions.length} Tuntas)</span>
+            </div>
+            <div class="text-xs font-bold text-amber-800 mt-1">${z.bab}</div>
+            <p class="text-[11px] text-slate-600 mt-0.5">${z.desc}</p>
+          </div>
+          <button onclick="teleportToZone(${z.id})" class="btn-3d px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-amber-200 font-bold text-xs shrink-0 shadow">
+            Menuju Zona ➔
+          </button>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('zoneJumpModal').classList.remove('hidden');
+    }
+
+    function teleportToZone(zoneId) {
+      const z = ZONES.find(item => item.id === zoneId);
+      if (z) {
+        state.x = z.spawnX;
+        state.y = z.spawnY;
+        state.targetX = null;
+        state.targetY = null;
+        sfx.teleport();
+      }
+      closeZoneJumpModal();
+    }
+
+    function closeZoneJumpModal() {
+      document.getElementById('zoneJumpModal').classList.add('hidden');
+    }
+
+    function openSyllabusModal() {
+      sfx.open();
+      renderSyllabusList('all');
+      document.getElementById('syllabusModal').classList.remove('hidden');
+    }
+
+    function renderSyllabusList(zoneFilter) {
+      const container = document.getElementById('syllabusListContainer');
+      container.innerHTML = '';
+
+      const filtered = zoneFilter === 'all' ? MISSIONS : MISSIONS.filter(m => m.zone === zoneFilter);
+      filtered.forEach(m => {
+        const isDone = state.completed.has(m.id);
+        const zoneObj = ZONES.find(z => z.id === m.zone);
+        const item = document.createElement('div');
+        item.className = `rounded-2xl p-3.5 border-2 ${isDone ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-200'}`;
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg ${m.type === 'essay' ? 'bg-amber-500 text-emerald-950' : 'bg-emerald-900 text-amber-200'}">
+                ${m.type === 'essay' ? `Essay ${m.num}` : `PG #${m.num}`}
+              </span>
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900">${m.submateri}</span>
+            </div>
+            <span class="text-[11px] font-bold ${isDone ? 'text-emerald-700' : 'text-amber-700'}">
+              ${isDone ? '✅ Tuntas' : '🔒 Belum Dituntaskan'}
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5"><strong class="text-slate-800">Indikator:</strong> ${m.indicator}</p>
+          ${isDone ? `<div class="mt-2 p-2.5 rounded-xl bg-white border border-emerald-200 text-[11px] sm:text-xs text-emerald-950"><strong>Intisari Pembahasan:</strong> ${m.explanation}</div>` : ''}
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function closeSyllabusModal() {
+      document.getElementById('syllabusModal').classList.add('hidden');
+    }
+
+    function openCertificateModal() {
+      sfx.open();
+      const done = state.completed.size;
+      const pct = Math.round((done / 40) * 100);
+      let grade = 'Mumtaz (Sangat Baik)';
+      if (pct < 50) grade = 'Terus Berjuang';
+      else if (pct < 75) grade = 'Jayyid (Baik)';
+      else if (pct < 95) grade = 'Jayyid Jiddan';
+
+      document.getElementById('certPlayerName').textContent = state.playerName;
+      document.getElementById('certRankTitle').textContent = `${state.gender === 'akhi' ? 'Santri Putra' : 'Santri Putri'} • SMA Pesantren Unggul Al Bayan Cendekia Cianjur`;
+      document.getElementById('certCompletedCount').textContent = `${done} / 40`;
+      document.getElementById('certTotalXp').textContent = `${state.xp} XP`;
+      document.getElementById('certGrade').textContent = grade;
+
+      const breakdown = document.getElementById('certZoneBreakdown');
+      breakdown.innerHTML = '';
+      ZONES.forEach(z => {
+        const zm = MISSIONS.filter(m => m.zone === z.id);
+        const zd = zm.filter(m => state.completed.has(m.id)).length;
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-xl p-3 border border-slate-200 shadow-sm';
+        div.innerHTML = `
+          <div class="text-xs font-extrabold text-slate-900">Zona ${z.id}: ${z.name}</div>
+          <div class="text-[11px] text-slate-500 truncate">${z.bab}</div>
+          <div class="mt-1.5 flex items-center justify-between text-xs font-bold text-emerald-800">
+            <span>Ketuntasan:</span>
+            <span>${zd} / ${zm.length} Pos</span>
+          </div>
+        `;
+        breakdown.appendChild(div);
+      });
+
+      document.getElementById('certificateModal').classList.remove('hidden');
+    }
+
+    function closeCertificateModal() {
+      document.getElementById('certificateModal').classList.add('hidden');
+    }
+
+    function downloadCertificatePNG() {
+      const c = document.createElement('canvas');
+      c.width = 1200;
+      c.height = 800;
+      const g = c.getContext('2d');
+
+      // Background
+      const grad = g.createLinearGradient(0, 0, 1200, 800);
+      grad.addColorStop(0, '#064e3b');
+      grad.addColorStop(1, '#022c22');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 1200, 800);
+
+      // Gold border frame
+      g.strokeStyle = '#fbbf24';
+      g.lineWidth = 12;
+      g.strokeRect(32, 32, 1136, 736);
+      g.lineWidth = 3;
+      g.strokeRect(48, 48, 1104, 704);
+
+      g.textAlign = 'center';
+      g.fillStyle = '#fde68a';
+      g.font = '700 22px sans-serif';
+      g.fillText('SMA PESANTREN UNGGUL AL BAYAN CENDEKIA CIANJUR', 600, 130);
+
+      g.fillStyle = '#ffffff';
+      g.font = '800 44px sans-serif';
+      g.fillText('SERTIFIKAT PENJELAJAH ILMIAH', 600, 200);
+
+      g.fillStyle = '#a7f3d0';
+      g.font = '600 22px sans-serif';
+      g.fillText('Misi Tuntas Kisi-Kisi UAS Akidah Akhlak Kelas XI Semester Ganjil 2026/2027', 600, 245);
+
+      g.fillStyle = '#fef3c7';
+      g.font = '500 20px sans-serif';
+      g.fillText('Diberikan dengan bangga kepada:', 600, 325);
+
+      g.fillStyle = '#fbbf24';
+      g.font = '800 52px sans-serif';
+      g.fillText(state.playerName, 600, 395);
+
+      g.fillStyle = '#ffffff';
+      g.font = '700 26px sans-serif';
+      g.fillText(`Ketuntasan: ${state.completed.size} / 40 Indikator   •   Total Perolehan: ${state.xp} XP`, 600, 485);
+
+      g.fillStyle = '#fde68a';
+      g.font = '600 20px sans-serif';
+      g.fillText('Semoga ilmu yang dipelajari menjadi cahaya akhlak mulia dan keberkahan dunia akhirat.', 600, 565);
+
+      g.fillStyle = '#a7f3d0';
+      g.font = '700 18px sans-serif';
+      g.fillText('Cianjur, November 2026 — Guru Mata Pelajaran Akidah Akhlak', 600, 675);
+
+      const link = document.createElement('a');
+      link.download = `Sertifikat_AlBayan_${state.playerName.replace(/\s+/g, '_')}.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      sfx.correct();
+    }
+
+    // Start animation loop strictly on window load
+    window.onload = function () {
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
